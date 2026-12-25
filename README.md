@@ -11,7 +11,7 @@ A complete, playable open-world adventure that lives in a **single HTML file**.
 No build step, no libraries, no external assets, no network — just open `game/index.html`
 in any modern browser (desktop or mobile) and play, fully offline.
 
-![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~59_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
+![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~65_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
 
 ## The Game
 
@@ -37,6 +37,7 @@ Every "New World" generates a fresh island from a new seed.
 | Interact (talk / collect / eat) | `E` | **E** button |
 | Pause / save / stats | `P` or `Esc` | — |
 
+- An opening **mission banner** states the goal and controls up front; a **crystal progress bar** tracks the 12-crystal win condition at all times.
 - The **golden arrow** always points to your current objective (Elder Mira first,
   then the nearest crystal), with distance in metres.
 - The **minimap** (top right) shows the whole island, remaining crystals 💎,
@@ -94,7 +95,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 ## Files
 
-- `game/index.html` — the entire game (~59 KB, HTML + CSS + JS inline)
+- `game/index.html` — the entire game (~65 KB, HTML + CSS + JS inline)
 - `README.md` — this file
 
 Built for the make.fun bounty **"Make the best open world game"**.
