@@ -1106,6 +1106,10 @@ function pauseGame() {
 }
 function resumeGame() { mode = 'play'; document.getElementById('pauseMenu').classList.add('hidden'); }
 document.getElementById('startBtn').addEventListener('click', () => startGame('curated'));
+// Enter / Space on the menu starts too — no mouse hunt for the first click
+window.addEventListener('keydown', e => {
+  if (mode === 'menu' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); startGame('curated'); }
+});
 document.getElementById('continueBtn').addEventListener('click', () => { if (loadGame()) startGame(false); });
 document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 document.getElementById('saveBtn').addEventListener('click', () => saveGame(false));
