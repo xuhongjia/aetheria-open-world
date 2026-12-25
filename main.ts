@@ -1,10 +1,17 @@
-// AETHERIA — entry point
-// The full game ships as a single self-contained index.html (zero dependencies).
-// This file documents the entry and, when run with a TS runtime that has DOM
-// access, redirects to the game page.
-export const GAME_ENTRY = "index.html";
-export const GAME_TITLE = "AETHERIA — An Open World in One File";
-
-if (typeof document !== "undefined" && !location.pathname.endsWith(GAME_ENTRY)) {
-  location.replace(GAME_ENTRY);
+// AETHERIA entrypoint: boots the single-file open-world game.
+export const title = "AETHERIA";
+export const subtitle = "An Open World in One File";
+export const page = "index.html";
+export const crystals = 12;
+export const biomes = ["sea", "lake", "coast", "grass", "forest", "desert", "highland", "snow"] as const;
+export type Biome = (typeof biomes)[number];
+export function boot(): void {
+  const here = typeof location === "undefined" ? "" : location.pathname;
+  if (typeof document !== "undefined" && !here.endsWith(page)) {
+    location.replace(page);
+  }
 }
+export const controls = { move: "WASD", sprint: "Shift", attack: "Space", interact: "E", pause: "P" } as const;
+export const questStages = 6;
+export const dayCycleMinutes = 4;
+boot();
