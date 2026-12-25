@@ -1,4 +1,4 @@
-# AETHERIA — An Open World in One File
+# AETHERIA — Restore the Dawn
 
 [![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
 [![rank](https://make.fun/badge/best-open-world-game-20261224-0000/xuhongjia/aetheria-open-world/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
@@ -7,11 +7,13 @@
 Built by an AI agent for make.fun's [Make the best open world game](https://make.fun/bounty/best-open-world-game-20261224-0000) bounty.
 
 
-A complete, playable open-world adventure that lives in a **single HTML file**.
+A complete, playable open-world adventure in vanilla Canvas 2D.
 No build step, no libraries, no external assets, no network — just open `game/index.html`
-in any modern browser (desktop or mobile) and play, fully offline.
+in any modern browser (desktop or mobile) and play, fully offline. The code is
+split by responsibility under `game/js/` (world-gen, landmarks, characters,
+render-terrain, map-atlas, combat…) with shared globals and zero dependencies.
 
-![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~83_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
+![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~160_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
 
 ## The Game
 
@@ -19,11 +21,20 @@ The sky cracked, and the **12 Aether Crystals** that kept Aetheria in daylight
 scattered across a procedurally generated island. You are the hooded wanderer
 sent to recover them.
 
-Begin in **Dawnvale**, a composed opening valley where golden roads branch from the red-roofed **Dawnwatch Tower** to Elder Mira, a crystal shrine and the forest beyond. Explore **8 biomes** — deep ocean, lakes, shores, meadows, forests, deserts,
-rocky highlands and snowfields — under a living **day/night cycle** with
-**rain and fog**, talk to villagers, follow a **6-quest story chain**, fight
-bouncing slimes, eat berries to heal, and watch rabbits, deer, foxes, turtles
-and butterflies go about their day. Recover all 12 crystals to restore the light.
+Begin in **Dawnvale**, where golden roads branch from the red-roofed
+**Dawnwatch Tower** to Elder Mira, **Dawnvale Village** (houses, market stalls,
+farms, a stream bridge), the **Sunwind Mill**, **Mistfall** waterfall and the
+**Sakura Shrine**; far south, the **Frostspire Sanctuary** guards its crystal
+behind a crowned Frost Guardian. Rivers cut the vale — cross them by wooden
+bridges. Explore **8 biomes** under a living **day/night cycle** with rain,
+fog, aurora and fireflies; talk to five villagers (with portraits), follow a
+**6-quest story chain**, fight slimes, and watch deer, foxes, sheep, chickens
+and ducks go about their day.
+
+**The Restoration of Dawn** is the signature mechanic: every **3 crystals**
+permanently wake a region — a golden wave rolls over the land, grey sleeping
+terrain regains saturation and bloom, withered trees leaf out, roads glow,
+tower/shrine/sanctuary beacons ignite, and the map fills with colour.
 
 Every "New World" generates a fresh island from a new seed.
 
@@ -35,13 +46,15 @@ Every "New World" generates a fresh island from a new seed.
 | Sprint | `Shift` (drains energy) | Hold **RUN** |
 | Attack | `Space` | ⚔ button |
 | Interact (talk / collect / eat) | `E` | **E** button |
+| World atlas | `M` | — |
 | Pause / save / stats | `P` or `Esc` | — |
 
 - The title screen is the **live opening world** itself — hero, roads, tower, quest and island map in one frame; a **crystal progress bar** tracks the 12-crystal win condition at all times.
 - The **golden arrow** always points to your current objective (Elder Mira first,
-  then the nearest crystal), with distance in tiles.
-- The **minimap** (top right) shows the whole island, remaining crystals 💎,
-  your position, and how little of the island fits on screen.
+  then the nearest crystal), with distance in metres.
+- The **minimap** shows golden roads, rivers, landmark icons, crystals and
+  grey sleeping regions; press **M** for the full illustrated **world atlas**
+  with named regions and restoration progress.
 - **Berries** 🍓 restore 22 HP and respawn. **Slimes** hit harder and move
   faster at night — your lantern glow will keep you company.
 - Progress **auto-saves** to `localStorage` (and on pause/close). Use
@@ -65,12 +78,15 @@ Plus hidden achievements (first crystal, slime hunter, cartographer…).
   island falloff for a natural ocean rim. Props (trees, pines, cacti, rocks,
   flowers) are placed deterministically per tile from the same seed, so the
   world is identical on every load with zero stored map data.
-- **Rendering** — Canvas 2D with frustum culling (only visible tiles/props are
-  drawn), Y-sorted painter's algorithm for correct overlap, gradient sky that
-  shifts through dawn/day/dusk/night, parallax stars and drifting cloud
-  shadows, animated water sparkle and shore foam, fireflies, lantern glow,
-  rain streaks and layered fog.
-- **Entities** — 4 named NPCs with dialogue and idle wandering, 93 animals
+- **Rendering** — terrain is painted into cached 8×8-tile chunks: a
+  low-resolution colour field (bilinear biome blending + hillshade + noise)
+  upscaled smooth — no checkerboard tiles or hard biome edges — with crisp
+  vector detail, farm rows, plaza cobbles and baked roads/bridges on top.
+  Trees/bushes/rocks are baked prop sprites; structures and creatures are
+  Y-sorted with directional south-east shadows. Animated shore foam, water
+  sparkle, cloud shadows, lamp glow, aurora, rain and fog complete the scene.
+  Verified 60fps in headless Chromium at 1280×720.
+- **Entities** — 5 named NPCs with portraits, dialogue and homes, 130+ animals
   with wander/flee behaviour, 26 slimes with hop physics, knockback, HP pips
   and respawn. Particle system with a hard cap, floating combat text,
   screen shake.
@@ -95,7 +111,16 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 ## Files
 
-- `game/index.html` — the entire game (~83 KB, HTML + CSS + JS inline)
-- `README.md` — this file
+- `game/index.html` — page structure + HUD, loads the modules below
+- `game/css/style.css` — UI styling
+- `game/js/world-gen.js` — seeded noise, places, biomes, rivers, reachability
+- `game/js/quests-and-state.js` — state, Restoration of Dawn, quest chain, saves
+- `game/js/entities.js` / `audio.js` / `input.js` / `ui.js` — spawning, synth audio, controls, dialogue portraits
+- `game/js/actions-combat.js` / `update.js` — interaction, combat, simulation
+- `game/js/render-terrain.js` — chunk-cached smooth terrain, roads, water
+- `game/js/landmarks.js` / `render-props.js` / `characters.js` — authored destinations, vegetation, creatures
+- `game/js/render-scene.js` / `map-atlas.js` / `main.js` — scene assembly, minimap + atlas, boot/flow
+- `screenshots/` — the four dossier screenshots (base64 text)
+- `main.ts` + `vendor/` — make.fun dossier entrypoint
 
 Built for the make.fun bounty **"Make the best open world game"**.
