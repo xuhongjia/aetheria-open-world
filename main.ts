@@ -13,7 +13,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
+import { closeSync, lstatSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -25,7 +25,16 @@ const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) {
+  // Screenshots are stored in the repo as base64 text (the GitHub contents API path used to
+  // publish them is text-only); decode each back to its JPEG bytes for the dossier. A file
+  // that already starts with JPEG/PNG magic is copied as-is.
+  for (const name of readdirSync(join(here, 'screenshots')).sort()) {
+    const raw = readFileSync(join(here, 'screenshots', name));
+    const isImage = (raw[0] === 0xff && raw[1] === 0xd8) || raw[0] === 0x89;
+    writeFileSync(join(out, 'screenshots', name), isImage ? raw : Buffer.from(raw.toString('utf8').trim(), 'base64'));
+  }
+}
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game

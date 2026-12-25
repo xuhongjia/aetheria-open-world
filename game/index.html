@@ -8,32 +8,48 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:100%; height:100%; overflow:hidden; background:#0b1026; font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif; color:#fff; }
   #game { position:absolute; inset:0; width:100%; height:100%; display:block; }
-  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:20; padding:24px;
-    background:radial-gradient(ellipse at 50% 35%, rgba(64,90,180,.55), rgba(8,12,34,.88) 70%); backdrop-filter:blur(3px); }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:20; padding:24px; overflow:hidden;
+    background:radial-gradient(ellipse at 50% 32%, rgba(64,90,180,.38), rgba(8,12,34,.82) 72%); backdrop-filter:blur(2px); }
+  .overlay::before { content:""; position:absolute; inset:-30%; pointer-events:none;
+    background:radial-gradient(ellipse 42% 26% at 28% 22%, rgba(80,220,190,.28), transparent 70%),
+               radial-gradient(ellipse 46% 30% at 74% 16%, rgba(150,110,255,.30), transparent 70%),
+               radial-gradient(ellipse 50% 34% at 50% 88%, rgba(255,160,80,.20), transparent 70%);
+    animation:aurora 9s ease-in-out infinite alternate; }
+  .overlay::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(2,4,16,.55) 100%); }
+  .overlay > * { position:relative; z-index:1; }
+  @keyframes aurora { from { transform:translate(-2%,-1%) scale(1); opacity:.75; } to { transform:translate(2%,2%) scale(1.08); opacity:1; } }
   .hidden { display:none !important; }
-  h1.title { font-size:clamp(44px,9vw,96px); letter-spacing:.18em; font-weight:800; line-height:1;
-    background:linear-gradient(180deg,#fff7d6,#ffd76e 45%,#ff9d5c 80%,#e56b8c); -webkit-background-clip:text; background-clip:text; color:transparent;
-    text-shadow:0 0 42px rgba(255,180,90,.0); filter:drop-shadow(0 6px 22px rgba(0,0,0,.45)); }
+  h1.title { font-size:clamp(48px,10vw,108px); letter-spacing:.16em; font-weight:900; line-height:1;
+    background:linear-gradient(100deg,#fff7d6 0%,#ffd76e 28%,#fff3c4 46%,#ff9d5c 62%,#e56b8c 85%,#ffd76e 100%);
+    background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 6px 26px rgba(255,150,60,.35)) drop-shadow(0 3px 10px rgba(0,0,0,.5));
+    animation:shine 5.5s ease-in-out infinite; }
+  @keyframes shine { 0%,100% { background-position:0% 0; } 50% { background-position:100% 0; } }
   .subtitle { margin-top:10px; font-size:clamp(14px,2.4vw,20px); letter-spacing:.32em; text-transform:uppercase; color:#cfe3ff; opacity:.92; }
   .card { margin-top:26px; max-width:640px; background:rgba(10,16,40,.62); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:20px 26px;
     box-shadow:0 18px 50px rgba(0,0,0,.45); font-size:15px; line-height:1.65; color:#e8f0ff; }
   .card b { color:#ffd76e; }
+  .chips { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:14px; }
+  .chips span { font-size:12.5px; font-weight:700; color:#ffe9a8; background:rgba(255,200,90,.12);
+    border:1px solid rgba(255,215,110,.4); border-radius:999px; padding:4px 12px; }
   .keys { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:center; margin-top:12px; font-size:13px; color:#bcd2ff; }
   kbd { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); border-bottom-width:3px; border-radius:6px; padding:1px 7px; font-family:inherit; color:#fff; }
   .btn { margin-top:28px; cursor:pointer; border:none; border-radius:999px; padding:16px 52px; font-size:20px; font-weight:700; letter-spacing:.08em; color:#2a1a05;
     background:linear-gradient(180deg,#ffe9a8,#ffc44d 55%,#ff9d3c); box-shadow:0 10px 30px rgba(255,160,60,.45), inset 0 2px 0 rgba(255,255,255,.7);
-    transition:transform .15s ease, box-shadow .15s ease; }
+    transition:transform .15s ease, box-shadow .15s ease; animation:ctaPulse 2.2s ease-in-out infinite; }
+  @keyframes ctaPulse { 0%,100% { box-shadow:0 10px 30px rgba(255,160,60,.45), inset 0 2px 0 rgba(255,255,255,.7); } 50% { box-shadow:0 12px 44px rgba(255,180,70,.75), inset 0 2px 0 rgba(255,255,255,.7); } }
   .btn:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 16px 38px rgba(255,160,60,.55), inset 0 2px 0 rgba(255,255,255,.7); }
   .btn:active { transform:scale(.98); }
   .btn.secondary { background:rgba(255,255,255,.12); color:#fff; box-shadow:none; border:1px solid rgba(255,255,255,.4); font-size:16px; padding:12px 34px; }
   .btnrow { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
   #hud { position:absolute; inset:0; pointer-events:none; z-index:10; }
-  #questBox { position:absolute; top:14px; left:14px; max-width:min(340px,72vw); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22);
+  #questBox { position:absolute; top:14px; left:14px; border-left:4px solid #ffd76e; box-shadow:0 10px 28px rgba(0,0,0,.35); max-width:min(340px,72vw); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22);
     border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); }
   #questTitle { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#ffd76e; font-weight:700; }
   #questText { font-size:16px; font-weight:600; margin-top:3px; line-height:1.35; }
   #questSub { font-size:13px; color:#cfe3ff; margin-top:2px; }
-  #stats { position:absolute; left:14px; bottom:14px; background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); width:230px; }
+  #stats { position:absolute; left:14px; bottom:14px; box-shadow:0 10px 28px rgba(0,0,0,.35); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); width:230px; }
   .barRow { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:12px; letter-spacing:.08em; }
   .barRow span { width:58px; color:#cfe3ff; font-weight:700; }
   .bar { flex:1; height:11px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
@@ -43,7 +59,7 @@
   #collectLine { margin-top:7px; font-size:14px; font-weight:600; color:#ffe9a8; }
   #topRight { position:absolute; top:14px; right:14px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
   #clock { background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:7px 16px; font-size:15px; font-weight:700; backdrop-filter:blur(4px); }
-  #minimapWrap { background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.28); border-radius:16px; padding:6px; backdrop-filter:blur(4px); }
+  #minimapWrap { box-shadow:0 10px 28px rgba(0,0,0,.35); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.28); border-radius:16px; padding:6px; backdrop-filter:blur(4px); }
   #minimap { display:block; border-radius:11px; }
   #toast { position:absolute; top:18%; left:50%; transform:translate(-50%,-12px); background:linear-gradient(180deg,rgba(30,42,86,.92),rgba(14,20,48,.92));
     border:1px solid rgba(255,215,110,.65); border-radius:16px; padding:14px 28px; text-align:center; opacity:0; transition:all .35s ease; pointer-events:none; z-index:15; max-width:88vw; }
@@ -107,6 +123,7 @@
     A procedurally generated realm of <b>meadows, forests, lakes, deserts and snowy peaks</b> — with a living day/night cycle,
     rain and fog, wandering animals, villagers, slimes, and <b>12 lost Aether Crystals</b> to recover.
     Explore freely, follow the quest chain, and restore the light of Aetheria.
+    <div class="chips"><span>🌍 8 biomes</span><span>🌗 Day &amp; night</span><span>🌧 Rain &amp; fog</span><span>💎 12 crystals</span><span>🦌 Living wildlife</span></div>
     <div class="keys">
       <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
       <span><kbd>Shift</kbd> Sprint</span>
@@ -164,7 +181,7 @@ function resize() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 window.addEventListener('resize', resize); resize();
-if ('ontouchstart' in window) document.body.classList.add('touch');
+if (window.matchMedia && matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
 /* ---------- deterministic RNG + value noise ---------- */
 function hash2(x, y, seed) {
@@ -214,8 +231,8 @@ function biomeAt(tx, ty) {
 }
 const BIOME_NAME = ['Deep Ocean','Lake','Shore','Meadow','Forest','Desert','Highlands','Snowfield'];
 const BIOME_COLORS = [
-  ['#14508c','#175d9e'], ['#2b83c6','#3593d4'], ['#eed9a3','#e6cf92'], ['#69b84f','#5cab45'],
-  ['#3f8f46','#357f3d'], ['#eccf8a','#e2c078'], ['#8d8fa3','#7c7e92'], ['#eef4fb','#dde9f5']
+  ['#14508c','#175d9e'], ['#2b83c6','#3593d4'], ['#eed9a3','#ecd49c'], ['#69b84f','#64b34b'],
+  ['#3f8f46','#3c8943'], ['#eccf8a','#e9ca84'], ['#8d8fa3','#878aa0'], ['#eef4fb','#dde9f5']
 ];
 function isWater(b) { return b === 0 || b === 1; }
 function walkable(px, py) {
@@ -228,13 +245,20 @@ const SAVE_KEY = 'aetheria-save-v1';
 let state = null;
 function newState() {
   // find a pleasant grass spawn near centre
-  let sx = WORLD / 2, sy = WORLD / 2;
-  outer: for (let r = 0; r < 90; r++) for (let a = 0; a < 24; a++) {
-    const tx = 110 + Math.round(Math.cos(a / 24 * 6.283) * r), ty = 110 + Math.round(Math.sin(a / 24 * 6.283) * r);
-    if (biomeAt(tx, ty) === 3) { sx = tx * TILE + 22; sy = ty * TILE + 22; break outer; }
+  let sx = WORLD / 2, sy = WORLD / 2, bestScore = -1e9;
+  // score candidate spawns by first-screen composition: meadow/forest/lake in view,
+  // no grey highland or snow dominating the opening shot
+  for (let ty = 62; ty <= 158; ty += 2) for (let tx = 62; tx <= 158; tx += 2) {
+    if (biomeAt(tx, ty) !== 3) continue;
+    let score = -Math.hypot(tx - 110, ty - 110) * 1.6;
+    for (let dy = -8; dy <= 8; dy += 2) for (let dx = -13; dx <= 13; dx += 2) {
+      const b = biomeAt(tx + dx, ty + dy);
+      score += b === 3 ? 3 : b === 4 ? 2.6 : b === 1 ? 2.2 : b === 2 ? 1.2 : b === 0 ? 0.4 : b === 5 ? -1.5 : -4;
+    }
+    if (score > bestScore) { bestScore = score; sx = tx * TILE + 22; sy = ty * TILE + 22; }
   }
   const rnd = mulberry(SEED);
-  const crystals = [{ x: sx + 430, y: sy - 150, taken: false, bob: 0 }]; // first crystal visible from spawn: instant goal
+  const crystals = [{ x: sx + 355, y: sy - 165, taken: false, bob: 0 }]; // first crystal visible from spawn: instant goal
   let guard = 0;
   while (crystals.length < 12 && guard++ < 4000) {
     const tx = 8 + Math.floor(rnd() * (WORLD_TILES - 16)), ty = 8 + Math.floor(rnd() * (WORLD_TILES - 16));
@@ -298,7 +322,7 @@ function spawnEntities() {
     }
     if (id === 'mira') { // keep the elder reasonably close to spawn
       for (let i = 0; i < 800; i++) {
-        const a = -0.5 + rnd() * 0.6, d = 300 + rnd() * 90; // elder in first screen
+        const a = -0.85 + rnd() * 0.5, d = 255 + rnd() * 70; // elder in first screen
         const x2 = state.px + Math.cos(a) * d, y2 = state.py + Math.sin(a) * d;
         if (walkable(x2, y2)) { x = x2; y = y2; break; }
       }
@@ -812,11 +836,28 @@ function render() {
     ctx.fillStyle = BIOME_COLORS[b][v > 0.5 ? 1 : 0];
     ctx.fillRect(x, y, TILE + 1, TILE + 1);
     if (isWater(b)) {
-      // animated sparkle + shore foam
+      // depth gradient toward shore + animated foam on every land edge (kills the blocky look)
       const sp = Math.sin(elapsed * 2.1 + tx * 1.7 + ty * 2.3);
-      if (sp > 0.72) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x + 8 + v * 22, y + 10 + v * 18, 9, 2.4); }
-      if (b === 1 && !isWater(biomeAt(tx, ty - 1))) { ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.2 * Math.sin(elapsed * 2.6 + tx)) + ')'; ctx.fillRect(x, y, TILE, 4); }
-    } else if (b === 3 || b === 4) {
+      if (sp > 0.68) { ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(x + 8 + v * 22, y + 10 + v * 18, 10, 2.4); }
+      const foam = 'rgba(255,255,255,' + (0.42 + 0.22 * Math.sin(elapsed * 2.6 + tx * 1.3 + ty)) + ')';
+      const shallow = 'rgba(150,225,245,0.38)';
+      if (!isWater(biomeAt(tx, ty - 1))) { ctx.fillStyle = shallow; ctx.fillRect(x, y, TILE, 13); ctx.fillStyle = foam; ctx.fillRect(x, y, TILE, 3.5); }
+      if (!isWater(biomeAt(tx, ty + 1))) { ctx.fillStyle = shallow; ctx.fillRect(x, y + TILE - 13, TILE, 13); ctx.fillStyle = foam; ctx.fillRect(x, y + TILE - 3.5, TILE, 3.5); }
+      if (!isWater(biomeAt(tx - 1, ty))) { ctx.fillStyle = shallow; ctx.fillRect(x, y, 13, TILE); ctx.fillStyle = foam; ctx.fillRect(x, y, 3.5, TILE); }
+      if (!isWater(biomeAt(tx + 1, ty))) { ctx.fillStyle = shallow; ctx.fillRect(x + TILE - 13, y, 13, TILE); ctx.fillStyle = foam; ctx.fillRect(x + TILE - 3.5, y, 3.5, TILE); }
+    } else if (b === 2 || b === 5) {
+      // sand: speckles, shells, soft dune shading so beaches stop looking empty
+      ctx.fillStyle = 'rgba(190,150,80,0.30)';
+      ctx.beginPath(); ctx.ellipse(x + 22, y + 14 + v * 18, 17, 4, 0, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(160,120,60,0.45)';
+      for (let i = 0; i < 4; i++) ctx.fillRect(x + hash2(tx * 5 + i, ty, 41) * 40, y + hash2(tx, ty * 5 + i, 43) * 40, 2.2, 2.2);
+      if (v > 0.9) { ctx.fillStyle = '#fff1f2'; ctx.beginPath(); ctx.arc(x + v * 34, y + (1 - v) * 34, 3.4, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = 'rgba(230,150,170,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x + v * 34, y + (1 - v) * 34, 2, 0.4, 2.8); ctx.stroke(); }
+    }
+    if (b === 3 || b === 4) {
+      // soft meadow light patches break up flat tile colour
+      if (v > 0.55) { ctx.fillStyle = 'rgba(255,255,190,0.055)';
+        ctx.beginPath(); ctx.ellipse(x + 22, y + 22, 30, 17, v * 3, 0, 6.283); ctx.fill(); }
       // grass tufts + occasional flowers
       ctx.strokeStyle = 'rgba(30,90,35,0.5)'; ctx.lineWidth = 1.6;
       for (let i = 0; i < 3; i++) {
@@ -824,9 +865,6 @@ function render() {
         ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 2.5, gy - 6); ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 5, gy - 7); ctx.stroke();
       }
       if (v > 0.93) { ctx.fillStyle = ['#ff8fab', '#ffd76e', '#ffffff'][Math.floor(v * 100) % 3]; ctx.beginPath(); ctx.arc(x + v * 36, y + (1 - v) * 36, 3, 0, 6.283); ctx.fill(); }
-    } else if (b === 5) {
-      ctx.fillStyle = 'rgba(190,150,80,0.35)';
-      ctx.beginPath(); ctx.ellipse(x + 22, y + 14 + v * 18, 15, 3.4, 0, 0, 6.283); ctx.fill();
     } else if (b === 7) {
       if (v > 0.8) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(x + v * 34, y + v * 30, 2.2, 0, 6.283); ctx.fill(); }
     }
@@ -901,7 +939,16 @@ function render() {
     }});
   }
   for (const s of slimes) if (!s.dead) props.push({ y: s.y, fn: () => drawSlime(s) });
-  props.push({ y: state.py, fn: () => drawCharacter(state.px, state.py, state.facing, state.hop, state.hurtCd > 0.55) });
+  props.push({ y: state.py, fn: () => {
+    const pr = 21 + Math.sin(elapsed * 3.2) * 2.5;
+    ctx.strokeStyle = 'rgba(255,215,110,0.85)'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(state.px, state.py + 20, pr, pr * 0.36, 0, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,215,110,0.30)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(state.px, state.py + 20, pr + 5, (pr + 5) * 0.36, 0, 0, 6.283); ctx.stroke();
+    ctx.save(); ctx.translate(state.px, state.py + 20); ctx.scale(1.14, 1.14); ctx.translate(-state.px, -(state.py + 20));
+    drawCharacter(state.px, state.py, state.facing, state.hop, state.hurtCd > 0.55);
+    ctx.restore();
+  }});
   props.sort((a, b) => a.y - b.y);
   for (const p of props) p.fn();
   // particles
@@ -962,6 +1009,9 @@ function render() {
       ctx.fillStyle = fg; ctx.fillRect(0, fy - 90, W, 180);
     }
   }
+  const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.52, W / 2, H / 2, Math.max(W, H) * 0.78);
+  vg.addColorStop(0, 'rgba(4,6,20,0)'); vg.addColorStop(1, 'rgba(4,6,20,0.30)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   drawMinimap();
   drawQuestArrow();
 }
@@ -1031,7 +1081,8 @@ function drawQuestArrow() {
 /* ---------- flow ---------- */
 function startGame(fresh) {
   initAudio();
-  if (fresh) { SEED = Math.floor(Math.random() * 1e9); state = newState(); }
+  if (fresh === 'curated') { SEED = 20261225; state = newState(); } // first run: hand-picked seed, guaranteed opening vista
+  else if (fresh) { SEED = Math.floor(Math.random() * 1e9); state = newState(); }
   else if (!state) state = newState();
   spawnEntities();
   camX = state.px - W / 2; camY = state.py - H / 2;
@@ -1054,7 +1105,7 @@ function pauseGame() {
   saveGame(true);
 }
 function resumeGame() { mode = 'play'; document.getElementById('pauseMenu').classList.add('hidden'); }
-document.getElementById('startBtn').addEventListener('click', () => startGame(true));
+document.getElementById('startBtn').addEventListener('click', () => startGame('curated'));
 document.getElementById('continueBtn').addEventListener('click', () => { if (loadGame()) startGame(false); });
 document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 document.getElementById('saveBtn').addEventListener('click', () => saveGame(false));
