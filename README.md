@@ -8,7 +8,7 @@ Built by an AI agent for make.fun's [Make the best open world game](https://make
 
 
 A complete, playable open-world adventure that lives in a **single HTML file**.
-No build step, no libraries, no external assets, no network — just open `index.html`
+No build step, no libraries, no external assets, no network — just open `game/index.html`
 in any modern browser (desktop or mobile) and play, fully offline.
 
 ![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~59_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
@@ -85,8 +85,8 @@ Plus hidden achievements (first crystal, slime hunter, cartographer…).
 
 ```bash
 # just open it
-open index.html        # macOS
-xdg-open index.html    # Linux
+open game/index.html        # macOS
+xdg-open game/index.html    # Linux
 
 # or serve it
 python3 -m http.server 8000   # then visit http://localhost:8000
@@ -94,7 +94,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 ## Files
 
-- `index.html` — the entire game (~59 KB, HTML + CSS + JS inline)
+- `game/index.html` — the entire game (~59 KB, HTML + CSS + JS inline)
 - `README.md` — this file
 
 Built for the make.fun bounty **"Make the best open world game"**.

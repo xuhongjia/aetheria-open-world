@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AETHERIA — An Open World in One File</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0b1026; font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif; color:#fff; }
+  #game { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:20; padding:24px;
+    background:radial-gradient(ellipse at 50% 35%, rgba(64,90,180,.55), rgba(8,12,34,.88) 70%); backdrop-filter:blur(3px); }
+  .hidden { display:none !important; }
+  h1.title { font-size:clamp(44px,9vw,96px); letter-spacing:.18em; font-weight:800; line-height:1;
+    background:linear-gradient(180deg,#fff7d6,#ffd76e 45%,#ff9d5c 80%,#e56b8c); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 42px rgba(255,180,90,.0); filter:drop-shadow(0 6px 22px rgba(0,0,0,.45)); }
+  .subtitle { margin-top:10px; font-size:clamp(14px,2.4vw,20px); letter-spacing:.32em; text-transform:uppercase; color:#cfe3ff; opacity:.92; }
+  .card { margin-top:26px; max-width:640px; background:rgba(10,16,40,.62); border:1px solid rgba(255,255,255,.18); border-radius:18px; padding:20px 26px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45); font-size:15px; line-height:1.65; color:#e8f0ff; }
+  .card b { color:#ffd76e; }
+  .keys { display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:center; margin-top:12px; font-size:13px; color:#bcd2ff; }
+  kbd { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); border-bottom-width:3px; border-radius:6px; padding:1px 7px; font-family:inherit; color:#fff; }
+  .btn { margin-top:28px; cursor:pointer; border:none; border-radius:999px; padding:16px 52px; font-size:20px; font-weight:700; letter-spacing:.08em; color:#2a1a05;
+    background:linear-gradient(180deg,#ffe9a8,#ffc44d 55%,#ff9d3c); box-shadow:0 10px 30px rgba(255,160,60,.45), inset 0 2px 0 rgba(255,255,255,.7);
+    transition:transform .15s ease, box-shadow .15s ease; }
+  .btn:hover { transform:translateY(-2px) scale(1.03); box-shadow:0 16px 38px rgba(255,160,60,.55), inset 0 2px 0 rgba(255,255,255,.7); }
+  .btn:active { transform:scale(.98); }
+  .btn.secondary { background:rgba(255,255,255,.12); color:#fff; box-shadow:none; border:1px solid rgba(255,255,255,.4); font-size:16px; padding:12px 34px; }
+  .btnrow { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  #hud { position:absolute; inset:0; pointer-events:none; z-index:10; }
+  #questBox { position:absolute; top:14px; left:14px; max-width:min(340px,72vw); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22);
+    border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); }
+  #questTitle { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#ffd76e; font-weight:700; }
+  #questText { font-size:16px; font-weight:600; margin-top:3px; line-height:1.35; }
+  #questSub { font-size:13px; color:#cfe3ff; margin-top:2px; }
+  #stats { position:absolute; left:14px; bottom:14px; background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); width:230px; }
+  .barRow { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:12px; letter-spacing:.08em; }
+  .barRow span { width:58px; color:#cfe3ff; font-weight:700; }
+  .bar { flex:1; height:11px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
+  .bar > div { height:100%; border-radius:99px; transition:width .18s ease; }
+  #hpFill { background:linear-gradient(90deg,#ff5f6d,#ff9a6b); }
+  #stFill { background:linear-gradient(90deg,#37d67a,#b8e356); }
+  #collectLine { margin-top:7px; font-size:14px; font-weight:600; color:#ffe9a8; }
+  #topRight { position:absolute; top:14px; right:14px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+  #clock { background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:7px 16px; font-size:15px; font-weight:700; backdrop-filter:blur(4px); }
+  #minimapWrap { background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.28); border-radius:16px; padding:6px; backdrop-filter:blur(4px); }
+  #minimap { display:block; border-radius:11px; }
+  #toast { position:absolute; top:18%; left:50%; transform:translate(-50%,-12px); background:linear-gradient(180deg,rgba(30,42,86,.92),rgba(14,20,48,.92));
+    border:1px solid rgba(255,215,110,.65); border-radius:16px; padding:14px 28px; text-align:center; opacity:0; transition:all .35s ease; pointer-events:none; z-index:15; max-width:88vw; }
+  #toast.show { opacity:1; transform:translate(-50%,0); }
+  #toastTitle { font-size:13px; letter-spacing:.26em; color:#ffd76e; font-weight:800; text-transform:uppercase; }
+  #toastText { font-size:20px; font-weight:700; margin-top:3px; }
+  #prompt { position:absolute; bottom:24%; left:50%; transform:translateX(-50%); background:rgba(8,14,34,.72); border:1px solid rgba(255,255,255,.35);
+    padding:8px 18px; border-radius:999px; font-size:15px; font-weight:600; opacity:0; transition:opacity .2s; white-space:nowrap; }
+  #prompt.show { opacity:1; }
+  #dialog { position:absolute; bottom:110px; left:50%; transform:translateX(-50%); width:min(560px,92vw); background:rgba(10,16,40,.88);
+    border:1px solid rgba(255,215,110,.55); border-radius:16px; padding:16px 20px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #dialog.show { opacity:1; }
+  #dialogName { color:#ffd76e; font-weight:800; letter-spacing:.06em; font-size:14px; text-transform:uppercase; }
+  #dialogText { font-size:17px; line-height:1.5; margin-top:4px; }
+  .touchUI { position:absolute; z-index:12; display:none; }
+  body.touch .touchUI { display:block; }
+  #joyBase { left:26px; bottom:96px; width:128px; height:128px; border-radius:50%; background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.35); }
+  #joyKnob { position:absolute; left:39px; top:39px; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.55); box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  .tbtn { right:24px; width:68px; height:68px; border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.4);
+    color:#fff; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; user-select:none; }
+  .tbtn:active { background:rgba(255,215,110,.5); }
+  #btnAtk { bottom:96px; } #btnAct { bottom:178px; right:104px; width:58px; height:58px; } #btnRun { bottom:178px; width:58px; height:58px; }
+  body.touch #stats { bottom:auto; top:118px; width:196px; }
+  #vignette { position:absolute; inset:0; pointer-events:none; z-index:5; background:radial-gradient(ellipse at center, transparent 58%, rgba(4,6,20,.42) 100%); }
+  .foot { margin-top:18px; font-size:12px; color:#93a9d8; letter-spacing:.14em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" class="hidden">
+  <div id="questBox">
+    <div id="questTitle">✦ Quest</div>
+    <div id="questText">—</div>
+    <div id="questSub"></div>
+  </div>
+  <div id="topRight">
+    <div id="clock">☀ 08:00</div>
+    <div id="minimapWrap"><canvas id="minimap" width="148" height="148"></canvas></div>
+  </div>
+  <div id="stats">
+    <div class="barRow"><span>❤ HP</span><div class="bar"><div id="hpFill" style="width:100%"></div></div></div>
+    <div class="barRow"><span>⚡ Energy</span><div class="bar"><div id="stFill" style="width:100%"></div></div></div>
+    <div id="collectLine">💎 0 / 12 &nbsp;·&nbsp; 🍓 0</div>
+  </div>
+  <div id="prompt"></div>
+  <div id="dialog"><div id="dialogName"></div><div id="dialogText"></div></div>
+</div>
+<div id="toast"><div id="toastTitle">Achievement</div><div id="toastText"></div></div>
+
+<div id="joyBase" class="touchUI"><div id="joyKnob"></div></div>
+<div id="btnAtk" class="touchUI tbtn">⚔</div>
+<div id="btnAct" class="touchUI tbtn">E</div>
+<div id="btnRun" class="touchUI tbtn">RUN</div>
+
+<div id="menu" class="overlay">
+  <h1 class="title">AETHERIA</h1>
+  <div class="subtitle">An open world in one file</div>
+  <div class="card">
+    A procedurally generated realm of <b>meadows, forests, lakes, deserts and snowy peaks</b> — with a living day/night cycle,
+    rain and fog, wandering animals, villagers, slimes, and <b>12 lost Aether Crystals</b> to recover.
+    Explore freely, follow the quest chain, and restore the light of Aetheria.
+    <div class="keys">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+      <span><kbd>Shift</kbd> Sprint</span>
+      <span><kbd>Space</kbd> Attack</span>
+      <span><kbd>E</kbd> Interact</span>
+      <span><kbd>P</kbd> Pause</span>
+      <span>📱 Touch joystick supported</span>
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="startBtn">▶ &nbsp;Begin Adventure</button>
+    <button class="btn secondary hidden" id="continueBtn">Continue Saved Game</button>
+  </div>
+  <div class="foot">No downloads · No assets · Pure Canvas + WebAudio</div>
+</div>
+
+<div id="pauseMenu" class="overlay hidden">
+  <h1 class="title" style="font-size:clamp(34px,7vw,64px)">PAUSED</h1>
+  <div class="card" id="pauseStats"></div>
+  <div class="btnrow">
+    <button class="btn" id="resumeBtn">▶ &nbsp;Resume</button>
+    <button class="btn secondary" id="saveBtn">💾 Save</button>
+    <button class="btn secondary" id="restartBtn">↺ New World</button>
+  </div>
+</div>
+
+<div id="winMenu" class="overlay hidden">
+  <div style="font-size:64px">🏆</div>
+  <h1 class="title" style="font-size:clamp(34px,7vw,68px)">LIGHT RESTORED</h1>
+  <div class="subtitle">You recovered every Aether Crystal</div>
+  <div class="card" id="winStats"></div>
+  <div class="btnrow">
+    <button class="btn" id="keepBtn">✦ Keep Exploring</button>
+    <button class="btn secondary" id="winRestartBtn">↺ New World</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   AETHERIA — a complete open-world game in a single HTML file.
+   Procedural biomes · day/night · weather · quests · NPCs ·
+   animals · slimes · particles · minimap · saves · synth audio.
+   No external assets, no libraries, works fully offline.
+   ============================================================ */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const mm = document.getElementById('minimap');
+const mmx = mm.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize); resize();
+if ('ontouchstart' in window) document.body.classList.add('touch');
+
+/* ---------- deterministic RNG + value noise ---------- */
+function hash2(x, y, seed) {
+  let h = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function smooth(t) { return t * t * (3 - 2 * t); }
+function noise2(x, y, seed) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const a = hash2(xi, yi, seed), b = hash2(xi + 1, yi, seed);
+  const c = hash2(xi, yi + 1, seed), d = hash2(xi + 1, yi + 1, seed);
+  const u = smooth(xf), v = smooth(yf);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, seed, oct) {
+  let sum = 0, amp = 0.5, f = 1, norm = 0;
+  for (let i = 0; i < oct; i++) { sum += amp * noise2(x * f, y * f, seed + i * 13); norm += amp; amp *= 0.5; f *= 2.03; }
+  return sum / norm;
+}
+let SEED = 20261225;
+function mulberry(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- world model ---------- */
+const TILE = 44;                 // px per tile
+const WORLD_TILES = 220;         // world is 220 x 220 tiles
+const WORLD = WORLD_TILES * TILE;
+function elevation(tx, ty) {
+  const nx = tx / WORLD_TILES - 0.5, ny = ty / WORLD_TILES - 0.5;
+  const island = Math.max(0, 1 - Math.sqrt(nx * nx + ny * ny) * 1.85); // island falloff -> ocean rim
+  return fbm(tx * 0.016, ty * 0.016, SEED, 5) * 0.90 + island * 0.34 - 0.14;
+}
+function moisture(tx, ty) { return fbm(tx * 0.013 + 40, ty * 0.013 + 40, SEED + 7, 4); }
+function temperature(tx, ty) { return 1 - ty / WORLD_TILES + (fbm(tx * 0.02, ty * 0.02, SEED + 21, 3) - 0.5) * 0.45; }
+// biome ids: 0 deep water 1 water 2 sand 3 grass 4 forest 5 desert 6 rock 7 snow
+function biomeAt(tx, ty) {
+  if (tx < 0 || ty < 0 || tx >= WORLD_TILES || ty >= WORLD_TILES) return 0;
+  const e = elevation(tx, ty), m = moisture(tx, ty), t = temperature(tx, ty);
+  if (e < 0.30) return 0;
+  if (e < 0.365) return 1;
+  if (e < 0.395) return 2;
+  if (e > 0.78) return t < 0.40 ? 7 : 6;
+  if (e > 0.66) return 6;
+  if (t < 0.25) return 7;
+  if (m < 0.38 && t > 0.50) return 5;
+  if (m > 0.52) return 4;
+  return 3;
+}
+const BIOME_NAME = ['Deep Ocean','Lake','Shore','Meadow','Forest','Desert','Highlands','Snowfield'];
+const BIOME_COLORS = [
+  ['#14508c','#175d9e'], ['#2b83c6','#3593d4'], ['#eed9a3','#e6cf92'], ['#69b84f','#5cab45'],
+  ['#3f8f46','#357f3d'], ['#eccf8a','#e2c078'], ['#8d8fa3','#7c7e92'], ['#eef4fb','#dde9f5']
+];
+function isWater(b) { return b === 0 || b === 1; }
+function walkable(px, py) {
+  const b = biomeAt(Math.floor(px / TILE), Math.floor(py / TILE));
+  return !isWater(b);
+}
+
+/* ---------- game state ---------- */
+const SAVE_KEY = 'aetheria-save-v1';
+let state = null;
+function newState() {
+  // find a pleasant grass spawn near centre
+  let sx = WORLD / 2, sy = WORLD / 2;
+  outer: for (let r = 0; r < 90; r++) for (let a = 0; a < 24; a++) {
+    const tx = 110 + Math.round(Math.cos(a / 24 * 6.283) * r), ty = 110 + Math.round(Math.sin(a / 24 * 6.283) * r);
+    if (biomeAt(tx, ty) === 3) { sx = tx * TILE + 22; sy = ty * TILE + 22; break outer; }
+  }
+  const rnd = mulberry(SEED);
+  const crystals = [];
+  let guard = 0;
+  while (crystals.length < 12 && guard++ < 4000) {
+    const tx = 8 + Math.floor(rnd() * (WORLD_TILES - 16)), ty = 8 + Math.floor(rnd() * (WORLD_TILES - 16));
+    const b = biomeAt(tx, ty);
+    if (isWater(b)) continue;
+    if (crystals.some(c => Math.hypot(c.x - tx * TILE, c.y - ty * TILE) < 900)) continue;
+    crystals.push({ x: tx * TILE + 22, y: ty * TILE + 22, taken: false, bob: rnd() * 6.28 });
+  }
+  const berries = [];
+  guard = 0;
+  while (berries.length < 60 && guard++ < 3000) {
+    const tx = 4 + Math.floor(rnd() * (WORLD_TILES - 8)), ty = 4 + Math.floor(rnd() * (WORLD_TILES - 8));
+    const b = biomeAt(tx, ty);
+    if (b !== 3 && b !== 4) continue;
+    berries.push({ x: tx * TILE + 10 + rnd() * 24, y: ty * TILE + 10 + rnd() * 24, taken: false, respawn: 0 });
+  }
+  return {
+    seed: SEED, px: sx, py: sy, hp: 100, stamina: 100, facing: 1, walkPhase: 0, hop: 0, atkCd: 0, hurtCd: 0,
+    crystals, berries, crystalCount: 0, berryCount: 0, slimesKilled: 0,
+    quest: 0, biomesSeen: {}, talkedTo: {}, dayTime: 0.34, playSeconds: 0, won: false, achievements: {}
+  };
+}
+const QUESTS = [
+  { title: 'Meet the Elder', text: 'Find Elder Mira near the meadow (follow the ✦ marker)', check: s => s.talkedTo.mira },
+  { title: 'First Light', text: 'Recover 3 Aether Crystals 💎', sub: s => s.crystalCount + ' / 3', check: s => s.crystalCount >= 3 },
+  { title: 'Explorer', text: 'Visit 4 different biomes', sub: s => Object.keys(s.biomesSeen).length + ' / 4 biomes', check: s => Object.keys(s.biomesSeen).length >= 4 },
+  { title: 'Slime Trouble', text: 'Defeat 5 slimes with Space ⚔', sub: s => s.slimesKilled + ' / 5', check: s => s.slimesKilled >= 5 },
+  { title: 'The Long Road', text: 'Recover 8 Aether Crystals 💎', sub: s => s.crystalCount + ' / 8', check: s => s.crystalCount >= 8 },
+  { title: 'Light Restored', text: 'Recover all 12 Aether Crystals 💎', sub: s => s.crystalCount + ' / 12', check: s => s.crystalCount >= 12 }
+];
+function saveGame(silent) {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); if (!silent) toast('Saved', '💾 Progress saved'); } catch (e) {}
+  refreshContinue();
+}
+function loadGame() {
+  try { const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false; const s = JSON.parse(raw); SEED = s.seed || SEED; state = Object.assign(newState(), s); return true; }
+  catch (e) { return false; }
+}
+function refreshContinue() {
+  let has = false; try { has = !!localStorage.getItem(SAVE_KEY); } catch (e) {}
+  document.getElementById('continueBtn').classList.toggle('hidden', !has);
+}
+
+/* ---------- entities ---------- */
+let npcs = [], animals = [], slimes = [], particles = [], floaters = [];
+function spawnEntities() {
+  const rnd = mulberry(SEED + 99);
+  const names = [
+    ['Elder Mira', 'mira', '🧙', 'The crystals scattered when the sky cracked, child. Bring back all twelve, and dawn will remember us.'],
+    ['Fisher Tom', 'tom', '🎣', 'Lakes are full of perch today. Mind the slimes after dark — they bounce first, ask later.'],
+    ['Wanderer Rue', 'rue', '🧭', 'Desert to the warm side, snow to the cold. The minimap never lies, but it does keep secrets.'],
+    ['Baker June', 'june', '🍞', 'Berries restore health, dear. Sprint with Shift, but watch your energy bar!']
+  ];
+  npcs = [];
+  for (const [name, id, icon, line] of names) {
+    let x = state.px, y = state.py, tries = 0;
+    while (tries++ < 600) {
+      const tx = 20 + Math.floor(rnd() * (WORLD_TILES - 40)), ty = 20 + Math.floor(rnd() * (WORLD_TILES - 40));
+      const b = biomeAt(tx, ty);
+      if (b === 3 || b === 4 || b === 2) { x = tx * TILE + 22; y = ty * TILE + 22; break; }
+    }
+    if (id === 'mira') { // keep the elder reasonably close to spawn
+      for (let i = 0; i < 800; i++) {
+        const a = rnd() * 6.283, d = 500 + rnd() * 900;
+        const x2 = state.px + Math.cos(a) * d, y2 = state.py + Math.sin(a) * d;
+        if (walkable(x2, y2)) { x = x2; y = y2; break; }
+      }
+    }
+    npcs.push({ name, id, icon, line, x, y, homeX: x, homeY: y, t: rnd() * 10, dir: 1 });
+  }
+  animals = [];
+  const kinds = [['🐇', 26], ['🦌', 17], ['🦊', 12], ['🐢', 8], ['🦋', 30]];
+  for (const [icon, count] of kinds) for (let i = 0; i < count; i++) {
+    let x = 0, y = 0, tries = 0;
+    while (tries++ < 300) {
+      x = rnd() * WORLD; y = rnd() * WORLD;
+      if (walkable(x, y)) break;
+    }
+    animals.push({ icon, x, y, vx: 0, vy: 0, t: rnd() * 10, hop: rnd() * 6.28, dir: 1 });
+  }
+  slimes = [];
+  for (let i = 0; i < 26; i++) {
+    let x = 0, y = 0, tries = 0;
+    while (tries++ < 300) {
+      x = rnd() * WORLD; y = rnd() * WORLD;
+      if (walkable(x, y) && Math.hypot(x - state.px, y - state.py) > 700) break;
+    }
+    slimes.push({ x, y, hp: 3, t: rnd() * 10, vx: 0, vy: 0, flash: 0, dead: false, respawn: 0 });
+  }
+  particles = []; floaters = [];
+}
+
+/* ---------- audio (synthesised, no files) ---------- */
+let AC = null, masterGain = null, ambientTimer = 0;
+function initAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    masterGain = AC.createGain(); masterGain.gain.value = 0.5; masterGain.connect(AC.destination);
+  } catch (e) { AC = null; }
+}
+function tone(freq, dur, type, vol, slideTo, delay) {
+  if (!AC) return;
+  const t0 = AC.currentTime + (delay || 0);
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(vol || 0.15, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noiseBurst(dur, vol, filterFreq) {
+  if (!AC) return;
+  const len = Math.floor(AC.sampleRate * dur);
+  const buf = AC.createBuffer(1, len, AC.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterFreq || 900;
+  const g = AC.createGain(); g.gain.value = vol || 0.12;
+  src.connect(f); f.connect(g); g.connect(masterGain); src.start();
+}
+const sfx = {
+  pickup() { tone(880, 0.14, 'sine', 0.16, 1320); tone(1320, 0.22, 'sine', 0.12, 1760, 0.07); },
+  berry() { tone(620, 0.1, 'triangle', 0.14, 930); },
+  swing() { noiseBurst(0.12, 0.10, 2400); },
+  hit() { tone(180, 0.12, 'square', 0.10, 90); noiseBurst(0.08, 0.08, 700); },
+  hurt() { tone(300, 0.2, 'sawtooth', 0.12, 140); },
+  quest() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.32, 'triangle', 0.15, null, i * 0.11)); },
+  talk() { tone(520, 0.09, 'sine', 0.08, 640); },
+  splash() { noiseBurst(0.25, 0.06, 500); },
+  bird() { const f = 2200 + Math.random() * 900; tone(f, 0.09, 'sine', 0.035, f * 1.25); tone(f * 1.1, 0.08, 'sine', 0.03, f * 0.9, 0.12); }
+};
+
+/* ---------- input ---------- */
+const keys = {};
+let joyVec = { x: 0, y: 0 }, touchRun = false;
+window.addEventListener('keydown', e => {
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  keys[e.code] = true;
+  if (mode === 'play') {
+    if (e.code === 'Space') attack();
+    if (e.code === 'KeyE') interact();
+    if (e.code === 'KeyP' || e.code === 'Escape') pauseGame();
+  } else if (mode === 'pause' && (e.code === 'KeyP' || e.code === 'Escape')) resumeGame();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+function bindTouch() {
+  const base = document.getElementById('joyBase'), knob = document.getElementById('joyKnob');
+  let joyId = null;
+  function setKnob(dx, dy) { knob.style.left = (39 + dx * 38) + 'px'; knob.style.top = (39 + dy * 38) + 'px'; }
+  base.addEventListener('touchstart', e => { joyId = e.changedTouches[0].identifier; e.preventDefault(); }, { passive: false });
+  window.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) if (t.identifier === joyId) {
+      const r = base.getBoundingClientRect();
+      let dx = (t.clientX - (r.left + 64)) / 52, dy = (t.clientY - (r.top + 64)) / 52;
+      const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+      joyVec = { x: dx, y: dy }; setKnob(dx, dy);
+    }
+  }, { passive: false });
+  window.addEventListener('touchend', e => {
+    for (const t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyVec = { x: 0, y: 0 }; setKnob(0, 0); }
+  });
+  const hold = (id, down, up) => {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
+    el.addEventListener('touchend', e => { e.preventDefault(); if (up) up(); }, { passive: false });
+  };
+  hold('btnAtk', () => { if (mode === 'play') attack(); });
+  hold('btnAct', () => { if (mode === 'play') interact(); });
+  hold('btnRun', () => { touchRun = true; }, () => { touchRun = false; });
+}
+bindTouch();
+
+/* ---------- UI helpers ---------- */
+let toastTimer = null;
+function toast(title, text) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastText').textContent = text;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+function achievement(id, text) {
+  if (state.achievements[id]) return;
+  state.achievements[id] = true;
+  toast('🏅 Achievement', text); sfx.quest();
+}
+let dialogTimer = null;
+function showDialog(name, text) {
+  document.getElementById('dialogName').textContent = name;
+  document.getElementById('dialogText').textContent = text;
+  document.getElementById('dialog').classList.add('show');
+  clearTimeout(dialogTimer);
+  dialogTimer = setTimeout(() => document.getElementById('dialog').classList.remove('show'), 5200);
+}
+function fmtTime(sec) { const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + 'm ' + (s < 10 ? '0' : '') + s + 's'; }
+function updateQuestUI() {
+  const q = QUESTS[state.quest];
+  document.getElementById('questTitle').textContent = q ? '✦ Quest ' + (state.quest + 1) + ' / ' + QUESTS.length + ' — ' + q.title : '✦ Free Roam';
+  document.getElementById('questText').textContent = q ? q.text : 'The light is restored. Explore Aetheria freely!';
+  document.getElementById('questSub').textContent = q && q.sub ? q.sub(state) : '';
+}
+
+/* ---------- weather & time ---------- */
+let weather = 'clear', weatherTimer = 40, rainDrops = [], clouds = [];
+for (let i = 0; i < 26; i++) clouds.push({ x: Math.random() * 3000, y: Math.random() * 2000, s: 0.6 + Math.random() * 1.6, v: 4 + Math.random() * 9 });
+for (let i = 0; i < 180; i++) rainDrops.push({ x: Math.random(), y: Math.random(), v: 0.7 + Math.random() * 0.6 });
+function daylight() { // 0 night .. 1 noon
+  const t = state.dayTime; // 0 midnight, .5 noon
+  return Math.max(0, Math.min(1, Math.sin((t - 0.25) * Math.PI * 2) * 1.6 + 0.25));
+}
+
+/* ---------- actions ---------- */
+let mode = 'menu'; // menu | play | pause | win
+let camX = 0, camY = 0, shake = 0, swingT = 0, elapsed = 0;
+function burst(x, y, n, color, speed, life, size, grav) {
+  for (let i = 0; i < n; i++) {
+    if (particles.length > 700) particles.shift();
+    const a = Math.random() * 6.283, sp = speed * (0.3 + Math.random() * 0.9);
+    particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, life: life * (0.6 + Math.random() * 0.7), maxLife: life, color, size: size * (0.6 + Math.random()), grav: grav || 0 });
+  }
+}
+function floater(x, y, text, color) { floaters.push({ x, y, text, color: color || '#fff', life: 1.4 }); }
+function nearestInteractable() {
+  let best = null, bestD = 92;
+  for (const n of npcs) { const d = Math.hypot(n.x - state.px, n.y - state.py); if (d < bestD) { bestD = d; best = { kind: 'npc', obj: n, label: 'E — Talk to ' + n.name }; } }
+  for (const c of state.crystals) if (!c.taken) { const d = Math.hypot(c.x - state.px, c.y - state.py); if (d < bestD) { bestD = d; best = { kind: 'crystal', obj: c, label: 'E — Recover Aether Crystal 💎' }; } }
+  for (const b of state.berries) if (!b.taken) { const d = Math.hypot(b.x - state.px, b.y - state.py); if (d < bestD) { bestD = d; best = { kind: 'berry', obj: b, label: 'E — Eat berries 🍓 (+HP)' }; } }
+  return best;
+}
+function interact() {
+  const it = nearestInteractable();
+  if (!it) return;
+  if (it.kind === 'npc') {
+    state.talkedTo[it.obj.id] = true; sfx.talk();
+    showDialog(it.obj.icon + ' ' + it.obj.name, it.obj.line);
+    burst(it.obj.x, it.obj.y - 30, 10, '#ffd76e', 60, 0.8, 3, -40);
+  } else if (it.kind === 'crystal') {
+    it.obj.taken = true; state.crystalCount++; sfx.pickup();
+    burst(it.obj.x, it.obj.y, 42, '#8fe8ff', 170, 1.1, 4, -30);
+    burst(it.obj.x, it.obj.y, 20, '#ffd76e', 110, 1.3, 3, -50);
+    floater(it.obj.x, it.obj.y - 46, '💎 ' + state.crystalCount + ' / 12', '#aef');
+    toast('Aether Crystal', '💎 ' + state.crystalCount + ' of 12 recovered');
+    if (state.crystalCount === 1) achievement('first-crystal', 'First Light — recover a crystal');
+    if (state.crystalCount >= 12 && !state.won) winGame();
+    saveGame(true);
+  } else if (it.kind === 'berry') {
+    it.obj.taken = true; it.obj.respawn = 45; state.berryCount++; sfx.berry();
+    state.hp = Math.min(100, state.hp + 22);
+    burst(it.obj.x, it.obj.y, 12, '#ff7d9c', 80, 0.7, 3, -60);
+    floater(it.obj.x, it.obj.y - 34, '+22 HP', '#9f9');
+  }
+  checkQuests();
+}
+function attack() {
+  if (state.atkCd > 0) return;
+  state.atkCd = 0.38; swingT = 0.22; sfx.swing();
+  const reach = 96;
+  for (const s of slimes) {
+    if (s.dead) continue;
+    const d = Math.hypot(s.x - state.px, s.y - state.py);
+    if (d < reach) {
+      s.hp--; s.flash = 0.18; sfx.hit();
+      const a = Math.atan2(s.y - state.py, s.x - state.px);
+      s.vx += Math.cos(a) * 320; s.vy += Math.sin(a) * 320;
+      burst(s.x, s.y, 14, '#7ee787', 130, 0.6, 4, 160);
+      if (s.hp <= 0) {
+        s.dead = true; s.respawn = 30; state.slimesKilled++;
+        burst(s.x, s.y, 36, '#7ee787', 190, 0.9, 5, 200);
+        floater(s.x, s.y - 40, 'Slime defeated!', '#b6ffb6');
+        if (state.slimesKilled === 1) achievement('slime1', 'First Victory — defeat a slime');
+        if (state.slimesKilled >= 10) achievement('slime10', 'Slime Hunter — defeat 10 slimes');
+        checkQuests();
+      }
+    }
+  }
+}
+function checkQuests() {
+  let advanced = false;
+  while (state.quest < QUESTS.length && QUESTS[state.quest].check(state)) {
+    toast('✦ Quest Complete', QUESTS[state.quest].title);
+    sfx.quest(); state.quest++; advanced = true;
+    burst(state.px, state.py - 30, 36, '#ffd76e', 150, 1.1, 4, -60);
+  }
+  if (advanced) saveGame(true);
+  updateQuestUI();
+}
+function winGame() {
+  state.won = true; mode = 'win';
+  document.getElementById('winStats').innerHTML =
+    '💎 Crystals <b>12 / 12</b> &nbsp;·&nbsp; ⚔ Slimes defeated <b>' + state.slimesKilled + '</b><br>' +
+    '🍓 Berries eaten <b>' + state.berryCount + '</b> &nbsp;·&nbsp; 🗺 Biomes visited <b>' + Object.keys(state.biomesSeen).length + '</b><br>' +
+    '⏱ Time <b>' + fmtTime(state.playSeconds) + '</b>';
+  document.getElementById('winMenu').classList.remove('hidden');
+  sfx.quest(); saveGame(true);
+}
+
+/* ---------- update ---------- */
+function update(dt) {
+  elapsed += dt; state.playSeconds += dt;
+  state.dayTime = (state.dayTime + dt / 240) % 1; // full day = 4 minutes
+  // weather cycle
+  weatherTimer -= dt;
+  if (weatherTimer <= 0) {
+    weatherTimer = 35 + Math.random() * 45;
+    const r = Math.random();
+    weather = r < 0.55 ? 'clear' : (r < 0.8 ? 'rain' : 'fog');
+    if (weather === 'rain') toast('Weather', '🌧 Rain rolls over Aetheria');
+    if (weather === 'fog') toast('Weather', '🌫 Fog settles in the valleys');
+  }
+  // movement input
+  let ix = 0, iy = 0;
+  if (keys.KeyA || keys.ArrowLeft) ix -= 1;
+  if (keys.KeyD || keys.ArrowRight) ix += 1;
+  if (keys.KeyW || keys.ArrowUp) iy -= 1;
+  if (keys.KeyS || keys.ArrowDown) iy += 1;
+  ix += joyVec.x; iy += joyVec.y;
+  const mag = Math.hypot(ix, iy);
+  const wantSprint = (keys.ShiftLeft || keys.ShiftRight || touchRun) && mag > 0.1;
+  const sprinting = wantSprint && state.stamina > 1;
+  if (sprinting) state.stamina = Math.max(0, state.stamina - 26 * dt);
+  else state.stamina = Math.min(100, state.stamina + 16 * dt);
+  const speed = sprinting ? 335 : 205;
+  if (mag > 0.08) {
+    const nx = ix / Math.max(1, mag), ny = iy / Math.max(1, mag);
+    if (Math.abs(nx) > 0.15) state.facing = nx > 0 ? 1 : -1;
+    state.walkPhase += dt * (sprinting ? 15 : 10.5);
+    state.hop = Math.abs(Math.sin(state.walkPhase)) * (sprinting ? 7 : 4.5);
+    // axis-separated collision so the player slides along shores
+    const tryX = state.px + nx * speed * dt, tryY = state.py + ny * speed * dt;
+    if (walkable(tryX + Math.sign(nx) * 14, state.py)) state.px = tryX;
+    if (walkable(state.px, tryY + Math.sign(ny) * 14)) state.py = tryY;
+    state.px = Math.max(30, Math.min(WORLD - 30, state.px));
+    state.py = Math.max(30, Math.min(WORLD - 30, state.py));
+    if (Math.random() < dt * (sprinting ? 9 : 4)) burst(state.px, state.py + 16, 1, 'rgba(255,255,255,0.55)', 22, 0.5, 3, -25);
+  } else state.hop *= 0.8;
+  state.atkCd = Math.max(0, state.atkCd - dt);
+  state.hurtCd = Math.max(0, state.hurtCd - dt);
+  swingT = Math.max(0, swingT - dt);
+  shake = Math.max(0, shake - dt * 26);
+  // biome discovery
+  const bHere = biomeAt(Math.floor(state.px / TILE), Math.floor(state.py / TILE));
+  if (!state.biomesSeen[bHere]) {
+    state.biomesSeen[bHere] = true;
+    if (state.playSeconds > 3) toast('🗺 New Biome', BIOME_NAME[bHere]);
+    if (Object.keys(state.biomesSeen).length >= 6) achievement('explorer', 'Cartographer — visit 6 biomes');
+    checkQuests();
+  }
+  // gentle regen out of danger
+  if (state.hurtCd <= 0) state.hp = Math.min(100, state.hp + 1.1 * dt);
+  // berries respawn
+  for (const b of state.berries) if (b.taken) { b.respawn -= dt; if (b.respawn <= 0) b.taken = false; }
+  // NPCs amble around home
+  for (const n of npcs) {
+    n.t += dt;
+    const tx = n.homeX + Math.sin(n.t * 0.23 + n.homeY) * 90;
+    const ty = n.homeY + Math.cos(n.t * 0.19 + n.homeX) * 70;
+    if (walkable(tx, ty)) { n.dir = tx >= n.x ? 1 : -1; n.x += (tx - n.x) * dt * 0.35; n.y += (ty - n.y) * dt * 0.35; }
+  }
+  // animals wander, flee from player a little
+  for (const a of animals) {
+    a.t -= dt; a.hop += dt * 7;
+    if (a.t <= 0) { a.t = 1.2 + Math.random() * 2.6; const ang = Math.random() * 6.283, sp = 26 + Math.random() * 55; a.vx = Math.cos(ang) * sp; a.vy = Math.sin(ang) * sp; }
+    const d = Math.hypot(a.x - state.px, a.y - state.py);
+    if (d < 110 && a.icon !== '🦋') { a.vx += (a.x - state.px) / (d + 1) * 260 * dt; a.vy += (a.y - state.py) / (d + 1) * 260 * dt; }
+    const nx2 = a.x + a.vx * dt, ny2 = a.y + a.vy * dt;
+    if (a.icon === '🦋' || walkable(nx2, ny2)) { a.x = nx2; a.y = ny2; } else { a.vx *= -1; a.vy *= -1; }
+    a.vx *= 0.985; a.vy *= 0.985;
+    if (Math.abs(a.vx) > 4) a.dir = a.vx > 0 ? 1 : -1;
+  }
+  // slimes: hop toward player when close, bump damage
+  const nightBoost = daylight() < 0.35 ? 1.35 : 1;
+  for (const s of slimes) {
+    if (s.dead) { s.respawn -= dt; if (s.respawn <= 0) { s.dead = false; s.hp = 3; } continue; }
+    s.t += dt; s.flash = Math.max(0, s.flash - dt);
+    const d = Math.hypot(state.px - s.x, state.py - s.y);
+    if (d < 430 && d > 34) {
+      const hopPulse = Math.max(0, Math.sin(s.t * 5.2)) ;
+      s.vx += (state.px - s.x) / d * 520 * hopPulse * nightBoost * dt;
+      s.vy += (state.py - s.y) / d * 520 * hopPulse * nightBoost * dt;
+    }
+    const nx2 = s.x + s.vx * dt, ny2 = s.y + s.vy * dt;
+    if (walkable(nx2, ny2)) { s.x = nx2; s.y = ny2; }
+    s.vx *= 0.90; s.vy *= 0.90;
+    if (d < 46 && state.hurtCd <= 0) {
+      state.hp -= 9; state.hurtCd = 0.9; shake = 7; sfx.hurt();
+      burst(state.px, state.py, 16, '#ff8fa0', 130, 0.6, 4, 120);
+      floater(state.px, state.py - 48, '-9 HP', '#ff9aa8');
+      if (state.hp <= 0) {
+        state.hp = 55; state.px = WORLD / 2; state.py = WORLD / 2;
+        // nudge back onto land
+        for (let r = 0; r < 60 && !walkable(state.px, state.py); r++) { state.px += TILE; }
+        toast('💫 You fainted', 'You wake in the meadow, crystals safe');
+        saveGame(true);
+      }
+    }
+  }
+  // particles & floaters
+  for (const p of particles) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; }
+  particles = particles.filter(p => p.life > 0);
+  for (const f of floaters) { f.life -= dt; f.y -= 34 * dt; }
+  floaters = floaters.filter(f => f.life > 0);
+  // fireflies at dusk/night
+  if (daylight() < 0.45 && Math.random() < dt * 7) {
+    burst(state.px + (Math.random() - 0.5) * W, state.py + (Math.random() - 0.5) * H, 1, '#ffe98a', 14, 2.6, 2.6, -12);
+  }
+  // ambient birdsong by day
+  ambientTimer -= dt;
+  if (ambientTimer <= 0) { ambientTimer = 4 + Math.random() * 7; if (daylight() > 0.6 && weather === 'clear') sfx.bird(); }
+  // camera follows with lookahead + clamp
+  const targetX = state.px - W / 2, targetY = state.py - H / 2;
+  camX += (targetX - camX) * Math.min(1, dt * 5.5);
+  camY += (targetY - camY) * Math.min(1, dt * 5.5);
+  camX = Math.max(-140, Math.min(WORLD - W + 140, camX));
+  camY = Math.max(-140, Math.min(WORLD - H + 140, camY));
+  updateHUD();
+}
+function updateHUD() {
+  document.getElementById('hpFill').style.width = Math.max(0, state.hp) + '%';
+  document.getElementById('stFill').style.width = Math.max(0, state.stamina) + '%';
+  document.getElementById('collectLine').textContent = '💎 ' + state.crystalCount + ' / 12  ·  🍓 ' + state.berryCount + '  ·  ⚔ ' + state.slimesKilled;
+  const hours = Math.floor(state.dayTime * 24), mins = Math.floor((state.dayTime * 24 - hours) * 60);
+  const icon = daylight() > 0.55 ? '☀' : (daylight() > 0.18 ? '🌇' : '🌙');
+  const wIcon = weather === 'rain' ? ' 🌧' : (weather === 'fog' ? ' 🌫' : '');
+  document.getElementById('clock').textContent = icon + ' ' + String(hours).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + wIcon;
+  const it = nearestInteractable();
+  const prompt = document.getElementById('prompt');
+  if (it) { prompt.textContent = (document.body.classList.contains('touch') ? it.label.replace('E —', 'Tap E —') : it.label); prompt.classList.add('show'); }
+  else prompt.classList.remove('show');
+}
+
+/* ---------- rendering ---------- */
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) + amt, g = ((n >> 8) & 255) + amt, b = (n & 255) + amt;
+  r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function drawTree(x, y, s, pine, snowy) {
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  ctx.beginPath(); ctx.ellipse(x, y + 4 * s, 17 * s, 6 * s, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#6b4632'; ctx.fillRect(x - 3 * s, y - 14 * s, 6 * s, 16 * s);
+  if (pine) {
+    const cols = snowy ? ['#2e6b57', '#35795f', '#eaf4fb'] : ['#1f6b3a', '#27824a', '#2f9e57'];
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = cols[i];
+      const wdt = (30 - i * 7) * s, top = y - (34 + i * 15) * s;
+      ctx.beginPath(); ctx.moveTo(x - wdt / 2, top + 24 * s); ctx.lineTo(x + wdt / 2, top + 24 * s); ctx.lineTo(x, top); ctx.closePath(); ctx.fill();
+    }
+  } else {
+    const blobs = [[0, -34, 21], [-15, -24, 15], [15, -24, 15], [0, -20, 17]];
+    const cols = ['#2f8f3e', '#3aa34a', '#46b856', '#55c964'];
+    blobs.forEach((bl, i) => {
+      ctx.fillStyle = cols[i];
+      ctx.beginPath(); ctx.arc(x + bl[0] * s, y + bl[1] * s, bl[2] * s, 0, 6.283); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255,255,220,0.20)';
+    ctx.beginPath(); ctx.arc(x - 7 * s, y - 40 * s, 9 * s, 0, 6.283); ctx.fill();
+  }
+}
+function drawCactus(x, y, s) {
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(x, y + 3 * s, 14 * s, 5 * s, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#3d9970';
+  ctx.beginPath(); ctx.roundRect(x - 6 * s, y - 38 * s, 12 * s, 40 * s, 6 * s); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x - 17 * s, y - 26 * s, 8 * s, 16 * s, 4 * s); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(x + 9 * s, y - 31 * s, 8 * s, 19 * s, 4 * s); ctx.fill();
+  ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.arc(x, y - 40 * s, 4.5 * s, 0, 6.283); ctx.fill();
+}
+function drawRock(x, y, s, snowy) {
+  ctx.fillStyle = 'rgba(0,0,0,0.20)';
+  ctx.beginPath(); ctx.ellipse(x, y + 3 * s, 18 * s, 6 * s, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = snowy ? '#c9d6e4' : '#8a8da0';
+  ctx.beginPath();
+  ctx.moveTo(x - 19 * s, y + 2 * s); ctx.lineTo(x - 10 * s, y - 17 * s); ctx.lineTo(x + 4 * s, y - 24 * s);
+  ctx.lineTo(x + 17 * s, y - 10 * s); ctx.lineTo(x + 19 * s, y + 2 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = snowy ? '#eef5fc' : '#a6a9bc';
+  ctx.beginPath();
+  ctx.moveTo(x - 10 * s, y - 17 * s); ctx.lineTo(x + 4 * s, y - 24 * s); ctx.lineTo(x + 9 * s, y - 8 * s); ctx.lineTo(x - 3 * s, y - 6 * s); ctx.closePath(); ctx.fill();
+}
+function drawCharacter(x, y, facing, hop, hurt) {
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.ellipse(x, y + 19, 16, 6, 0, 0, 6.283); ctx.fill();
+  const by = y - hop;
+  // cloak
+  const grad = ctx.createLinearGradient(x, by - 34, x, by + 20);
+  grad.addColorStop(0, hurt ? '#ff8fa0' : '#3d7bd6'); grad.addColorStop(1, hurt ? '#d64560' : '#274b9f');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(x - 15, by + 19); ctx.quadraticCurveTo(x - 17, by - 18, x, by - 26);
+  ctx.quadraticCurveTo(x + 17, by - 18, x + 15, by + 19);
+  ctx.quadraticCurveTo(x, by + 24, x - 15, by + 19); ctx.fill();
+  // belt + satchel
+  ctx.fillStyle = '#8a5a33'; ctx.fillRect(x - 13, by + 4, 26, 5);
+  ctx.fillStyle = '#c98d4b'; ctx.fillRect(x + facing * 8 - 5, by + 7, 10, 9);
+  // head + hood
+  ctx.fillStyle = '#ffd9b3'; ctx.beginPath(); ctx.arc(x, by - 30, 12.5, 0, 6.283); ctx.fill();
+  ctx.fillStyle = hurt ? '#ff8fa0' : '#2f66c4';
+  ctx.beginPath(); ctx.arc(x, by - 33, 13.5, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 13, by - 33); ctx.quadraticCurveTo(x, by - 52, x + 13, by - 33); ctx.quadraticCurveTo(x, by - 40, x - 13, by - 33); ctx.fill();
+  // eyes
+  ctx.fillStyle = '#26304a';
+  ctx.beginPath(); ctx.arc(x + facing * 4 - 4, by - 29, 1.9, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + facing * 4 + 4, by - 29, 1.9, 0, 6.283); ctx.fill();
+  // sword swing arc
+  if (swingT > 0) {
+    const p = 1 - swingT / 0.22;
+    ctx.save(); ctx.translate(x, by - 8); ctx.scale(facing, 1);
+    ctx.strokeStyle = 'rgba(190,235,255,' + (0.85 * (1 - p)) + ')'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, 58, -1.5 + p * 2.2, -0.7 + p * 2.2); ctx.stroke();
+    ctx.rotate(-1.1 + p * 2.2);
+    ctx.fillStyle = '#e8f4ff'; ctx.fillRect(14, -2.5, 46, 5);
+    ctx.fillStyle = '#ffd76e'; ctx.fillRect(10, -7, 5, 14);
+    ctx.restore();
+  } else {
+    ctx.save(); ctx.translate(x + facing * 15, by + 2); ctx.rotate(facing * 0.5);
+    ctx.fillStyle = '#dfeaf5'; ctx.fillRect(-2, 0, 4.5, 26);
+    ctx.fillStyle = '#ffd76e'; ctx.fillRect(-6, -3, 13, 4);
+    ctx.restore();
+  }
+}
+function drawSlime(s) {
+  const squash = 1 + Math.sin(s.t * 5.2) * 0.16;
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.beginPath(); ctx.ellipse(s.x, s.y + 13, 19, 6, 0, 0, 6.283); ctx.fill();
+  const grad = ctx.createLinearGradient(s.x, s.y - 30, s.x, s.y + 14);
+  grad.addColorStop(0, s.flash > 0 ? '#ffffff' : '#9df0a8'); grad.addColorStop(1, s.flash > 0 ? '#ffd7de' : '#37b24d');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.ellipse(s.x, s.y - 4, 21 * squash, 19 / squash, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath(); ctx.ellipse(s.x - 7, s.y - 15, 6, 4, -0.5, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#173d22';
+  ctx.beginPath(); ctx.arc(s.x - 6, s.y - 6, 2.6, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(s.x + 6, s.y - 6, 2.6, 0, 6.283); ctx.fill();
+  if (s.hp < 3) { // hp pips
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = i < s.hp ? '#7ee787' : 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(s.x - 10 + i * 10, s.y - 34, 3.4, 0, 6.283); ctx.fill(); }
+  }
+}
+function render() {
+  const dl = daylight();
+  // sky-tinted backdrop beyond world edges
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  if (dl > 0.6) { sky.addColorStop(0, '#7ec8f7'); sky.addColorStop(1, '#cdeffd'); }
+  else if (dl > 0.25) { sky.addColorStop(0, '#f7a56b'); sky.addColorStop(0.6, '#e56b8c'); sky.addColorStop(1, '#5b4a8a'); }
+  else { sky.addColorStop(0, '#0b1026'); sky.addColorStop(1, '#1d2a52'); }
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // stars at night (parallax)
+  if (dl < 0.5) {
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.85 * (0.5 - dl) * 2) + ')';
+    for (let i = 0; i < 110; i++) {
+      const sx = ((hash2(i, 3, 5) * 2400 - camX * 0.12) % (W + 40) + W + 40) % (W + 40) - 20;
+      const sy = hash2(i, 9, 5) * H * 0.75;
+      const tw = 0.6 + Math.abs(Math.sin(elapsed * 1.7 + i)) * 1.5;
+      ctx.fillRect(sx, sy, tw, tw);
+    }
+  }
+  const shX = shake ? (Math.random() - 0.5) * shake : 0;
+  const shY = shake ? (Math.random() - 0.5) * shake : 0;
+  ctx.save();
+  ctx.translate(-Math.round(camX + shX), -Math.round(camY + shY));
+  // visible tile range (frustum culling)
+  const tx0 = Math.max(0, Math.floor(camX / TILE) - 1), ty0 = Math.max(0, Math.floor(camY / TILE) - 1);
+  const tx1 = Math.min(WORLD_TILES - 1, Math.floor((camX + W) / TILE) + 1);
+  const ty1 = Math.min(WORLD_TILES - 1, Math.floor((camY + H) / TILE) + 1);
+  const props = []; // y-sorted drawables collected while tiling
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const b = biomeAt(tx, ty);
+    const x = tx * TILE, y = ty * TILE;
+    const v = hash2(tx, ty, SEED + 3);
+    ctx.fillStyle = BIOME_COLORS[b][v > 0.5 ? 1 : 0];
+    ctx.fillRect(x, y, TILE + 1, TILE + 1);
+    if (isWater(b)) {
+      // animated sparkle + shore foam
+      const sp = Math.sin(elapsed * 2.1 + tx * 1.7 + ty * 2.3);
+      if (sp > 0.72) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(x + 8 + v * 22, y + 10 + v * 18, 9, 2.4); }
+      if (b === 1 && !isWater(biomeAt(tx, ty - 1))) { ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.2 * Math.sin(elapsed * 2.6 + tx)) + ')'; ctx.fillRect(x, y, TILE, 4); }
+    } else if (b === 3 || b === 4) {
+      // grass tufts + occasional flowers
+      ctx.strokeStyle = 'rgba(30,90,35,0.5)'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const gx = x + hash2(tx * 3 + i, ty, 8) * TILE, gy = y + hash2(tx, ty * 3 + i, 9) * TILE;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 2.5, gy - 6); ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 5, gy - 7); ctx.stroke();
+      }
+      if (v > 0.93) { ctx.fillStyle = ['#ff8fab', '#ffd76e', '#ffffff'][Math.floor(v * 100) % 3]; ctx.beginPath(); ctx.arc(x + v * 36, y + (1 - v) * 36, 3, 0, 6.283); ctx.fill(); }
+    } else if (b === 5) {
+      ctx.fillStyle = 'rgba(190,150,80,0.35)';
+      ctx.beginPath(); ctx.ellipse(x + 22, y + 14 + v * 18, 15, 3.4, 0, 0, 6.283); ctx.fill();
+    } else if (b === 7) {
+      if (v > 0.8) { ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(x + v * 34, y + v * 30, 2.2, 0, 6.283); ctx.fill(); }
+    }
+    // deterministic props per tile
+    const p = hash2(tx * 7 + 1, ty * 7 + 2, SEED + 11);
+    const px2 = x + 12 + hash2(tx, ty, 31) * 20, py2 = y + 26 + hash2(tx, ty, 37) * 12;
+    if (b === 4 && p < 0.52) props.push({ y: py2, fn: () => drawTree(px2, py2, 0.95 + p, p < 0.26, false) });
+    else if (b === 3 && p < 0.10) props.push({ y: py2, fn: () => drawTree(px2, py2, 0.85 + p * 2, false, false) });
+    else if (b === 7 && p < 0.20) props.push({ y: py2, fn: () => drawTree(px2, py2, 0.9 + p, true, true) });
+    else if (b === 5 && p < 0.09) props.push({ y: py2, fn: () => drawCactus(px2, py2, 0.85 + p * 2) });
+    else if ((b === 6 || b === 7) && p < 0.30) props.push({ y: py2, fn: () => drawRock(px2, py2, 0.8 + p, b === 7) });
+    else if (b === 2 && p < 0.06) props.push({ y: py2, fn: () => drawRock(px2, py2, 0.55, false) });
+  }
+  // berries
+  for (const b of state.berries) {
+    if (b.taken || b.x < camX - 60 || b.x > camX + W + 60 || b.y < camY - 60 || b.y > camY + H + 60) continue;
+    props.push({ y: b.y, fn: () => {
+      ctx.fillStyle = '#2f7d3a'; ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#3f9e4d'; ctx.beginPath(); ctx.arc(b.x - 4, b.y - 5, 7.5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#ff4d6d';
+      [[-5, -3], [4, -6], [0, 3], [7, 2], [-8, 3]].forEach(o => { ctx.beginPath(); ctx.arc(b.x + o[0], b.y + o[1], 3.1, 0, 6.283); ctx.fill(); });
+    }});
+  }
+  // crystals with glow + beacon
+  for (const c of state.crystals) {
+    if (c.taken) continue;
+    const bobY = Math.sin(elapsed * 2.2 + c.bob) * 6;
+    props.push({ y: c.y, fn: () => {
+      const glow = ctx.createRadialGradient(c.x, c.y - 18 + bobY, 4, c.x, c.y - 18 + bobY, 74);
+      glow.addColorStop(0, 'rgba(140,232,255,0.55)'); glow.addColorStop(1, 'rgba(140,232,255,0)');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(c.x, c.y - 18 + bobY, 74, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(140,232,255,' + (0.10 + 0.05 * Math.sin(elapsed * 3 + c.bob)) + ')';
+      ctx.fillRect(c.x - 3, c.y - 260, 6, 240);
+      ctx.save(); ctx.translate(c.x, c.y - 18 + bobY); ctx.rotate(Math.sin(elapsed * 1.6 + c.bob) * 0.14);
+      const cg = ctx.createLinearGradient(0, -26, 0, 24);
+      cg.addColorStop(0, '#e6fbff'); cg.addColorStop(0.5, '#6fd8f7'); cg.addColorStop(1, '#2b7fd4');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.moveTo(0, -27); ctx.lineTo(14, -6); ctx.lineTo(8, 22); ctx.lineTo(-8, 22); ctx.lineTo(-14, -6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.beginPath(); ctx.moveTo(0, -27); ctx.lineTo(6, -6); ctx.lineTo(0, 14); ctx.lineTo(-6, -6); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }});
+  }
+  // animals + npcs + slimes + player into y-sort
+  for (const a of animals) {
+    if (a.x < camX - 70 || a.x > camX + W + 70 || a.y < camY - 70 || a.y > camY + H + 70) continue;
+    props.push({ y: a.y, fn: () => {
+      const hopY = a.icon === '🦋' ? Math.sin(elapsed * 6 + a.hop) * 9 - 16 : Math.abs(Math.sin(a.hop)) * (a.icon === '🐇' ? 8 : 2.5);
+      ctx.fillStyle = 'rgba(0,0,0,0.20)';
+      ctx.beginPath(); ctx.ellipse(a.x, a.y + 9, 12, 4.4, 0, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.translate(a.x, a.y - hopY); ctx.scale(a.dir, 1);
+      ctx.font = (a.icon === '🦌' ? 34 : 27) + 'px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(a.icon, 0, 0); ctx.restore();
+    }});
+  }
+  for (const n of npcs) {
+    props.push({ y: n.y, fn: () => {
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath(); ctx.ellipse(n.x, n.y + 17, 14, 5.4, 0, 0, 6.283); ctx.fill();
+      const bob = Math.sin(elapsed * 2.4 + n.homeX) * 2;
+      ctx.font = '36px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(n.icon, n.x, n.y - 12 + bob);
+      ctx.font = '700 12.5px system-ui,sans-serif';
+      const tw = ctx.measureText(n.name).width + 16;
+      ctx.fillStyle = 'rgba(8,14,34,0.66)';
+      ctx.beginPath(); ctx.roundRect(n.x - tw / 2, n.y - 52 + bob, tw, 19, 9); ctx.fill();
+      ctx.fillStyle = '#ffe9a8'; ctx.fillText(n.name, n.x, n.y - 42 + bob);
+      if (state.quest === 0 && n.id === 'mira') {
+        ctx.fillStyle = '#ffd76e'; ctx.font = '22px serif';
+        ctx.fillText('✦', n.x, n.y - 72 + Math.sin(elapsed * 3.4) * 5);
+      }
+    }});
+  }
+  for (const s of slimes) if (!s.dead) props.push({ y: s.y, fn: () => drawSlime(s) });
+  props.push({ y: state.py, fn: () => drawCharacter(state.px, state.py, state.facing, state.hop, state.hurtCd > 0.55) });
+  props.sort((a, b) => a.y - b.y);
+  for (const p of props) p.fn();
+  // particles
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // floaters
+  ctx.font = '800 16px system-ui,sans-serif'; ctx.textAlign = 'center';
+  for (const f of floaters) {
+    ctx.globalAlpha = Math.min(1, f.life);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(f.text, f.x + 1.5, f.y + 1.5);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // drifting cloud shadows (parallax layer)
+  ctx.fillStyle = 'rgba(20,30,60,' + (0.10 + (weather !== 'clear' ? 0.08 : 0)) + ')';
+  for (const c of clouds) {
+    const cx = ((c.x + elapsed * c.v - camX * 0.55) % (W + 520) + W + 520) % (W + 520) - 260;
+    const cy = ((c.y - camY * 0.55) % (H + 320) + H + 320) % (H + 320) - 160;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 120 * c.s, 34 * c.s, 0, 0, 6.283);
+    ctx.ellipse(cx + 70 * c.s, cy + 12 * c.s, 84 * c.s, 26 * c.s, 0, 0, 6.283);
+    ctx.fill();
+  }
+  // day/night tint + warm sunset wash
+  if (dl < 0.98) {
+    const night = 1 - dl;
+    ctx.fillStyle = 'rgba(10,16,52,' + (night * 0.52) + ')'; ctx.fillRect(0, 0, W, H);
+    if (dl > 0.15 && dl < 0.62) { ctx.fillStyle = 'rgba(255,140,70,' + (0.14 * Math.sin((dl - 0.15) / 0.47 * Math.PI)) + ')'; ctx.fillRect(0, 0, W, H); }
+    // player lantern glow at night
+    if (night > 0.35) {
+      const lx = state.px - camX, ly = state.py - camY - 14;
+      const lg = ctx.createRadialGradient(lx, ly, 10, lx, ly, 240);
+      lg.addColorStop(0, 'rgba(255,196,96,' + (0.34 * night) + ')'); lg.addColorStop(1, 'rgba(255,196,96,0)');
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 240, 0, 6.283); ctx.fill();
+    }
+  }
+  // weather overlays
+  if (weather === 'rain') {
+    ctx.strokeStyle = 'rgba(190,220,255,0.55)'; ctx.lineWidth = 1.6; ctx.beginPath();
+    for (const d of rainDrops) {
+      d.y += d.v * 0.016; d.x += 0.0016;
+      if (d.y > 1) { d.y = -0.02; d.x = Math.random(); }
+      const rx = d.x * W, ry = d.y * H;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - 5, ry + 17);
+    }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(40,60,110,0.14)'; ctx.fillRect(0, 0, W, H);
+  } else if (weather === 'fog') {
+    for (let i = 0; i < 7; i++) {
+      const fy = ((i * 173 + elapsed * 13) % (H + 240)) - 120;
+      const fg = ctx.createLinearGradient(0, fy - 90, 0, fy + 90);
+      fg.addColorStop(0, 'rgba(226,236,248,0)'); fg.addColorStop(0.5, 'rgba(226,236,248,0.30)'); fg.addColorStop(1, 'rgba(226,236,248,0)');
+      ctx.fillStyle = fg; ctx.fillRect(0, fy - 90, W, 180);
+    }
+  }
+  drawMinimap();
+  drawQuestArrow();
+}
+let mmCache = null, mmCacheSeed = -1;
+function drawMinimap() {
+  const S = 148;
+  if (!mmCache || mmCacheSeed !== SEED) {
+    mmCache = document.createElement('canvas'); mmCache.width = S; mmCache.height = S;
+    const g = mmCache.getContext('2d');
+    const img = g.createImageData(S, S);
+    const rgb = [[20,80,140],[43,131,198],[238,217,163],[105,184,79],[63,143,70],[236,207,138],[141,143,163],[238,244,251]];
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const b = biomeAt(Math.floor(x / S * WORLD_TILES), Math.floor(y / S * WORLD_TILES));
+      const i = (y * S + x) * 4, c = rgb[b];
+      img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); mmCacheSeed = SEED;
+  }
+  mmx.drawImage(mmCache, 0, 0);
+  // crystals
+  mmx.fillStyle = '#aef4ff';
+  for (const c of state.crystals) if (!c.taken) {
+    const x = c.x / WORLD * S, y = c.y / WORLD * S;
+    mmx.save(); mmx.translate(x, y); mmx.rotate(0.785); mmx.fillRect(-2.6, -2.6, 5.2, 5.2); mmx.restore();
+  }
+  // elder marker during quest 1
+  if (state.quest === 0) {
+    const mira = npcs.find(n => n.id === 'mira');
+    if (mira) { mmx.fillStyle = '#ffd76e'; mmx.font = '13px serif'; mmx.textAlign = 'center'; mmx.fillText('✦', mira.x / WORLD * S, mira.y / WORLD * S + 4); }
+  }
+  // player dot with pulse ring
+  const pxm = state.px / WORLD * S, pym = state.py / WORLD * S;
+  mmx.strokeStyle = 'rgba(255,255,255,' + (0.55 + 0.4 * Math.sin(elapsed * 4)) + ')'; mmx.lineWidth = 1.6;
+  mmx.beginPath(); mmx.arc(pxm, pym, 6.5, 0, 6.283); mmx.stroke();
+  mmx.fillStyle = '#fff'; mmx.beginPath(); mmx.arc(pxm, pym, 3.4, 0, 6.283); mmx.fill();
+  mmx.fillStyle = '#ff9d3c'; mmx.beginPath(); mmx.arc(pxm, pym, 2, 0, 6.283); mmx.fill();
+  // north label
+  mmx.fillStyle = 'rgba(255,255,255,0.9)'; mmx.font = '800 10px system-ui'; mmx.textAlign = 'left'; mmx.fillText('N', 5, 13);
+}
+function drawQuestArrow() {
+  let target = null;
+  if (state.quest === 0) { const m = npcs.find(n => n.id === 'mira'); if (m) target = m; }
+  else {
+    let bd = 1e12;
+    for (const c of state.crystals) if (!c.taken) { const d = Math.hypot(c.x - state.px, c.y - state.py); if (d < bd) { bd = d; target = c; } }
+  }
+  if (!target) return;
+  const sx = target.x - camX, sy = target.y - camY;
+  if (sx > 40 && sx < W - 40 && sy > 40 && sy < H - 40) return; // on screen already
+  const cx = W / 2, cy = H / 2;
+  const ang = Math.atan2(sy - cy, sx - cx);
+  const ax = cx + Math.cos(ang) * Math.min(W, H) * 0.36;
+  const ay = cy + Math.sin(ang) * Math.min(W, H) * 0.36;
+  const dist = Math.round(Math.hypot(target.x - state.px, target.y - state.py) / TILE);
+  ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(255,215,110,0.95)';
+  ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-9, -10); ctx.lineTo(-4, 0); ctx.lineTo(-9, 10); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.font = '700 12.5px system-ui'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(8,14,34,0.7)';
+  const label = dist + 'm';
+  const tw = ctx.measureText(label).width + 14;
+  ctx.beginPath(); ctx.roundRect(ax - tw / 2, ay + 14, tw, 18, 9); ctx.fill();
+  ctx.fillStyle = '#ffe9a8'; ctx.fillText(label, ax, ay + 27);
+}
+
+/* ---------- flow ---------- */
+function startGame(fresh) {
+  initAudio();
+  if (fresh) { SEED = Math.floor(Math.random() * 1e9); state = newState(); }
+  else if (!state) state = newState();
+  spawnEntities();
+  camX = state.px - W / 2; camY = state.py - H / 2;
+  mode = 'play';
+  document.getElementById('menu').classList.add('hidden');
+  document.getElementById('pauseMenu').classList.add('hidden');
+  document.getElementById('winMenu').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  updateQuestUI(); checkQuests();
+  toast('Welcome to Aetheria', '✦ Follow the golden arrow');
+  tone(392, 0.4, 'triangle', 0.12); tone(587, 0.5, 'triangle', 0.10, null, 0.14);
+}
+function pauseGame() {
+  if (mode !== 'play') return;
+  mode = 'pause';
+  document.getElementById('pauseStats').innerHTML =
+    '💎 Crystals <b>' + state.crystalCount + ' / 12</b> &nbsp;·&nbsp; ⚔ Slimes <b>' + state.slimesKilled + '</b> &nbsp;·&nbsp; 🍓 Berries <b>' + state.berryCount + '</b><br>' +
+    '🗺 Biomes <b>' + Object.keys(state.biomesSeen).length + ' / 8</b> &nbsp;·&nbsp; ⏱ <b>' + fmtTime(state.playSeconds) + '</b> &nbsp;·&nbsp; 🏅 Achievements <b>' + Object.keys(state.achievements).length + '</b>';
+  document.getElementById('pauseMenu').classList.remove('hidden');
+  saveGame(true);
+}
+function resumeGame() { mode = 'play'; document.getElementById('pauseMenu').classList.add('hidden'); }
+document.getElementById('startBtn').addEventListener('click', () => startGame(true));
+document.getElementById('continueBtn').addEventListener('click', () => { if (loadGame()) startGame(false); });
+document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+document.getElementById('saveBtn').addEventListener('click', () => saveGame(false));
+document.getElementById('restartBtn').addEventListener('click', () => startGame(true));
+document.getElementById('winRestartBtn').addEventListener('click', () => startGame(true));
+document.getElementById('keepBtn').addEventListener('click', () => { mode = 'play'; document.getElementById('winMenu').classList.add('hidden'); updateQuestUI(); });
+window.addEventListener('beforeunload', () => { if (state && mode !== 'menu') saveGame(true); });
+setInterval(() => { if (mode === 'play') saveGame(true); }, 20000);
+refreshContinue();
+
+/* menu backdrop: slow pan over a preview world */
+state = newState(); spawnEntities();
+camX = state.px - W / 2; camY = state.py - H / 2;
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (mode === 'play') update(dt);
+  else if (mode === 'menu') {
+    elapsed += dt; state.dayTime = (state.dayTime + dt / 300) % 1;
+    camX += dt * 26; camY += Math.sin(elapsed * 0.11) * dt * 14;
+    if (camX > WORLD - W - 200) camX = state.px - W / 2;
+    for (const a of animals) a.hop += dt * 7;
+  }
+  render();
+}
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
