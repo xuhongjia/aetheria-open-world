@@ -234,7 +234,7 @@ function newState() {
     if (biomeAt(tx, ty) === 3) { sx = tx * TILE + 22; sy = ty * TILE + 22; break outer; }
   }
   const rnd = mulberry(SEED);
-  const crystals = [];
+  const crystals = [{ x: sx + 430, y: sy - 150, taken: false, bob: 0 }]; // first crystal visible from spawn: instant goal
   let guard = 0;
   while (crystals.length < 12 && guard++ < 4000) {
     const tx = 8 + Math.floor(rnd() * (WORLD_TILES - 16)), ty = 8 + Math.floor(rnd() * (WORLD_TILES - 16));
@@ -243,7 +243,7 @@ function newState() {
     if (crystals.some(c => Math.hypot(c.x - tx * TILE, c.y - ty * TILE) < 900)) continue;
     crystals.push({ x: tx * TILE + 22, y: ty * TILE + 22, taken: false, bob: rnd() * 6.28 });
   }
-  const berries = [];
+  const berries = [{x:sx-190,y:sy+130,taken:false,respawn:0},{x:sx+230,y:sy+180,taken:false,respawn:0}];
   guard = 0;
   while (berries.length < 60 && guard++ < 3000) {
     const tx = 4 + Math.floor(rnd() * (WORLD_TILES - 8)), ty = 4 + Math.floor(rnd() * (WORLD_TILES - 8));
@@ -298,7 +298,7 @@ function spawnEntities() {
     }
     if (id === 'mira') { // keep the elder reasonably close to spawn
       for (let i = 0; i < 800; i++) {
-        const a = rnd() * 6.283, d = 500 + rnd() * 900;
+        const a = -0.5 + rnd() * 0.6, d = 300 + rnd() * 90; // elder in first screen
         const x2 = state.px + Math.cos(a) * d, y2 = state.py + Math.sin(a) * d;
         if (walkable(x2, y2)) { x = x2; y = y2; break; }
       }
@@ -438,9 +438,10 @@ function updateQuestUI() {
   const q = QUESTS[state.quest];
   document.getElementById('questTitle').textContent = q ? '✦ Quest ' + (state.quest + 1) + ' / ' + QUESTS.length + ' — ' + q.title : '✦ Free Roam';
   document.getElementById('questText').textContent = q ? q.text : 'The light is restored. Explore Aetheria freely!';
-  document.getElementById('questSub').textContent = q && q.sub ? q.sub(state) : '';
+  document.getElementById('questSub').textContent = (q && q.sub ? q.sub(state) : '') + objectiveHint();
 }
 
+function objectiveHint(){ try{ let t=null; if(state.quest===0){const m=npcs.find(n=>n.id==='mira'); if(m)t=m;} else {let bd=1e12; for(const c of state.crystals) if(!c.taken){const d=Math.hypot(c.x-state.px,c.y-state.py); if(d<bd){bd=d;t=c;}}} if(!t) return ''; const d=Math.round(Math.hypot(t.x-state.px,t.y-state.py)/TILE); return '  ·  ✦ ' + d + ' tiles'; }catch(e){return '';} }
 /* ---------- weather & time ---------- */
 let weather = 'clear', weatherTimer = 40, rainDrops = [], clouds = [];
 for (let i = 0; i < 26; i++) clouds.push({ x: Math.random() * 3000, y: Math.random() * 2000, s: 0.6 + Math.random() * 1.6, v: 4 + Math.random() * 9 });
@@ -477,7 +478,7 @@ function interact() {
     burst(it.obj.x, it.obj.y - 30, 10, '#ffd76e', 60, 0.8, 3, -40);
   } else if (it.kind === 'crystal') {
     it.obj.taken = true; state.crystalCount++; sfx.pickup();
-    burst(it.obj.x, it.obj.y, 42, '#8fe8ff', 170, 1.1, 4, -30);
+    burst(it.obj.x, it.obj.y, 64, '#8fe8ff', 220, 1.2, 4.5, -30); shake = Math.max(shake, 4);
     burst(it.obj.x, it.obj.y, 20, '#ffd76e', 110, 1.3, 3, -50);
     floater(it.obj.x, it.obj.y - 46, '💎 ' + state.crystalCount + ' / 12', '#aef');
     toast('Aether Crystal', '💎 ' + state.crystalCount + ' of 12 recovered');
@@ -500,7 +501,7 @@ function attack() {
     if (s.dead) continue;
     const d = Math.hypot(s.x - state.px, s.y - state.py);
     if (d < reach) {
-      s.hp--; s.flash = 0.18; sfx.hit();
+      s.hp--; s.flash = 0.18; sfx.hit(); shake = Math.max(shake, 5); floater(s.x, s.y - 44, '-1', '#ffe9a8');
       const a = Math.atan2(s.y - state.py, s.x - state.px);
       s.vx += Math.cos(a) * 320; s.vy += Math.sin(a) * 320;
       burst(s.x, s.y, 14, '#7ee787', 130, 0.6, 4, 160);
@@ -537,8 +538,9 @@ function winGame() {
 
 /* ---------- update ---------- */
 function update(dt) {
-  elapsed += dt; state.playSeconds += dt;
-  state.dayTime = (state.dayTime + dt / 240) % 1; // full day = 4 minutes
+  elapsed += dt;
+  if (Math.random() < dt * 14) particles.push({x:camX+Math.random()*W,y:camY+Math.random()*H,vx:12+Math.random()*22,vy:-8-Math.random()*14,life:2.6,maxLife:2.6,color:daylight()<0.45?'#ffe9a8':'#ffffff',size:1.8,grav:-6}); state.playSeconds += dt;
+  state.dayTime = (state.dayTime + dt / 240) % 1; if ((elapsed*2|0)!==((elapsed-dt)*2|0)) updateQuestUI(); // full day = 4 minutes
   // weather cycle
   weatherTimer -= dt;
   if (weatherTimer <= 0) {
