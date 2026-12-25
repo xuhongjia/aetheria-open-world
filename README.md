@@ -11,7 +11,7 @@ A complete, playable open-world adventure that lives in a **single HTML file**.
 No build step, no libraries, no external assets, no network — just open `game/index.html`
 in any modern browser (desktop or mobile) and play, fully offline.
 
-![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~65_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
+![Tech](https://img.shields.io/badge/Canvas_2D-vanilla_JS-yellow) ![Size](https://img.shields.io/badge/size-~83_KB-blue) ![Deps](https://img.shields.io/badge/dependencies-zero-green)
 
 ## The Game
 
@@ -19,7 +19,7 @@ The sky cracked, and the **12 Aether Crystals** that kept Aetheria in daylight
 scattered across a procedurally generated island. You are the hooded wanderer
 sent to recover them.
 
-Explore **8 biomes** — deep ocean, lakes, shores, meadows, forests, deserts,
+Begin in **Dawnvale**, a composed opening valley where golden roads branch from the red-roofed **Dawnwatch Tower** to Elder Mira, a crystal shrine and the forest beyond. Explore **8 biomes** — deep ocean, lakes, shores, meadows, forests, deserts,
 rocky highlands and snowfields — under a living **day/night cycle** with
 **rain and fog**, talk to villagers, follow a **6-quest story chain**, fight
 bouncing slimes, eat berries to heal, and watch rabbits, deer, foxes, turtles
@@ -37,11 +37,11 @@ Every "New World" generates a fresh island from a new seed.
 | Interact (talk / collect / eat) | `E` | **E** button |
 | Pause / save / stats | `P` or `Esc` | — |
 
-- An opening **mission banner** states the goal and controls up front; a **crystal progress bar** tracks the 12-crystal win condition at all times.
+- The title screen is the **live opening world** itself — hero, roads, tower, quest and island map in one frame; a **crystal progress bar** tracks the 12-crystal win condition at all times.
 - The **golden arrow** always points to your current objective (Elder Mira first,
-  then the nearest crystal), with distance in metres.
+  then the nearest crystal), with distance in tiles.
 - The **minimap** (top right) shows the whole island, remaining crystals 💎,
-  and your position.
+  your position, and how little of the island fits on screen.
 - **Berries** 🍓 restore 22 HP and respawn. **Slimes** hit harder and move
   faster at night — your lantern glow will keep you company.
 - Progress **auto-saves** to `localStorage` (and on pause/close). Use
@@ -95,7 +95,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 
 ## Files
 
-- `game/index.html` — the entire game (~65 KB, HTML + CSS + JS inline)
+- `game/index.html` — the entire game (~83 KB, HTML + CSS + JS inline)
 - `README.md` — this file
 
 Built for the make.fun bounty **"Make the best open world game"**.

@@ -48,7 +48,41 @@
     border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); }
   #questTitle { font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:#ffd76e; font-weight:700; }
   #questText { font-size:16px; font-weight:600; margin-top:3px; line-height:1.35; }
-  #questSub { font-size:13px; color:#cfe3ff; margin-top:2px; }
+  #questSub { font-size:13px; color:#cfe3ff; margin-top:4px; }
+
+  #questBox {
+    max-width:min(330px,46vw);
+    padding:13px 17px;
+    background:linear-gradient(135deg,rgba(13,29,59,.94),rgba(8,17,38,.85));
+    border:1px solid rgba(255,220,139,.55);
+    border-left:5px solid #ffce62;
+    box-shadow:0 8px 24px rgba(0,0,0,.30);
+  }
+
+  #questTitle {
+    font-size:12px;
+    letter-spacing:.10em;
+    font-weight:900;
+  }
+
+  #questText {
+    font-size:17px;
+    font-weight:750;
+    color:#fff9e8;
+  }
+
+  @media (max-width:760px) {
+    #questBox {
+      top:8px;
+      left:8px;
+      max-width:calc(100vw - 146px);
+      padding:9px 10px;
+    }
+    #questTitle { font-size:10px; letter-spacing:.04em; }
+    #questText { font-size:13px; }
+    #questSub { font-size:11px; }
+    #guide { display:none; }
+  }
   #stats { position:absolute; left:14px; bottom:14px; box-shadow:0 10px 28px rgba(0,0,0,.35); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 16px; backdrop-filter:blur(4px); width:230px; }
   .barRow { display:flex; align-items:center; gap:8px; margin:5px 0; font-size:12px; letter-spacing:.08em; }
   .barRow span { width:58px; color:#cfe3ff; font-weight:700; }
@@ -69,7 +103,36 @@
   #topRight { position:absolute; top:14px; right:14px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
   #clock { background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:7px 16px; font-size:15px; font-weight:700; backdrop-filter:blur(4px); }
   #minimapWrap { box-shadow:0 10px 28px rgba(0,0,0,.35); background:rgba(8,14,34,.58); border:1px solid rgba(255,255,255,.28); border-radius:16px; padding:6px; backdrop-filter:blur(4px); }
-  #minimap { display:block; border-radius:11px; }
+  #minimapWrap {
+    padding:7px;
+    background:rgba(8,18,40,.89);
+    border:2px solid rgba(255,215,133,.75);
+    box-shadow:0 10px 28px rgba(0,0,0,.38);
+  }
+
+  #mapTitle {
+    text-align:center;
+    font-weight:900;
+    font-size:12px;
+    letter-spacing:.20em;
+    color:#ffe5a2;
+    padding:1px 0 6px;
+  }
+
+  #minimap {
+    display:block;
+    width:clamp(148px,15vw,200px);
+    height:auto;
+    border-radius:9px;
+  }
+
+  @media (max-width:760px) {
+    #minimap { width:108px; }
+    #mapTitle { font-size:9px; letter-spacing:.1em; }
+    #minimapWrap { padding:4px; }
+    #topRight { top:8px; right:8px; gap:5px; }
+    #clock { font-size:12px; padding:5px 8px; }
+  }
   #toast { position:absolute; top:18%; left:50%; transform:translate(-50%,-12px); background:linear-gradient(180deg,rgba(30,42,86,.92),rgba(14,20,48,.92));
     border:1px solid rgba(255,215,110,.65); border-radius:16px; padding:14px 28px; text-align:center; opacity:0; transition:all .35s ease; pointer-events:none; z-index:15; max-width:88vw; }
   #toast.show { opacity:1; transform:translate(-50%,0); }
@@ -88,12 +151,122 @@
   #joyBase { left:26px; bottom:96px; width:128px; height:128px; border-radius:50%; background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.35); }
   #joyKnob { position:absolute; left:39px; top:39px; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.55); box-shadow:0 4px 14px rgba(0,0,0,.4); }
   .tbtn { right:24px; width:68px; height:68px; border-radius:50%; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.4);
-    color:#fff; font-weight:800; font-size:15px; display:flex; align-items:center; justify-content:center; user-select:none; }
+    color:#fff; font-weight:800; font-size:15px; align-items:center; justify-content:center; user-select:none; }
+  body.touch .tbtn { display:flex; }
   .tbtn:active { background:rgba(255,215,110,.5); }
   #btnAtk { bottom:96px; } #btnAct { bottom:178px; right:104px; width:58px; height:58px; } #btnRun { bottom:178px; width:58px; height:58px; }
   body.touch #stats { bottom:auto; top:118px; width:196px; }
   #vignette { position:absolute; inset:0; pointer-events:none; z-index:5; background:radial-gradient(ellipse at center, transparent 58%, rgba(4,6,20,.42) 100%); }
   .foot { margin-top:18px; font-size:12px; color:#93a9d8; letter-spacing:.14em; text-transform:uppercase; }
+
+  /* Live-world title screen. */
+  #menu.overlay {
+    inset:auto 0 0 0;
+    min-height:130px;
+    padding:18px clamp(24px,5vw,86px);
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-rows:auto auto;
+    column-gap:24px;
+    align-items:center;
+    justify-content:stretch;
+    text-align:left;
+    overflow:visible;
+    background:linear-gradient(180deg,rgba(9,19,43,.84),rgba(5,12,31,.98));
+    border-top:1px solid rgba(255,218,130,.52);
+    box-shadow:0 -15px 50px rgba(7,14,32,.32);
+    backdrop-filter:blur(8px);
+  }
+
+  #menu.overlay::before,
+  #menu.overlay::after,
+  #menu .card,
+  #menu .foot { display:none; }
+
+  #menu .title {
+    grid-column:1;
+    grid-row:1;
+    font-size:clamp(38px,5.4vw,72px);
+    letter-spacing:.10em;
+  }
+
+  #menu .subtitle {
+    grid-column:1;
+    grid-row:2;
+    margin-top:6px;
+    font-size:clamp(10px,1.1vw,15px);
+    letter-spacing:.13em;
+    color:#fff0bd;
+  }
+
+  #menu .btnrow {
+    grid-column:2;
+    grid-row:1 / 3;
+    flex-direction:column;
+    gap:8px;
+    align-items:stretch;
+  }
+
+  #menu .btn {
+    margin:0;
+    padding:15px 32px;
+    font-size:18px;
+    white-space:nowrap;
+  }
+
+  #menu .secondary {
+    font-size:14px;
+    padding:9px 24px;
+  }
+
+  body.preview #stats,
+  body.preview #clock,
+  body.preview #guide,
+  body.preview #prompt,
+  body.preview #dialog,
+  body.preview .touchUI {
+    display:none !important;
+  }
+
+  body.preview #questBox {
+    background:rgba(8,19,40,.88);
+    border-color:rgba(255,215,110,.65);
+  }
+
+  @media (max-width:760px) {
+    #menu.overlay {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      gap:7px;
+      padding:12px 10px 16px;
+      min-height:0;
+    }
+
+    #menu .title { font-size:38px; }
+    #menu .subtitle { font-size:10px; margin:0; }
+    #menu .btnrow {
+      flex-direction:row;
+      justify-content:center;
+      gap:6px;
+    }
+    #menu .btn { padding:11px 17px; font-size:14px; }
+    #menu .secondary { font-size:12px; }
+  }
+
+  @media (max-height:480px) {
+    #menu.overlay {
+      display:flex;
+      flex-direction:row;
+      justify-content:space-between;
+      min-height:0;
+      padding:10px 18px;
+    }
+    #menu .title { font-size:32px; }
+    #menu .subtitle { display:none; }
+    #menu .btn { padding:10px 16px; font-size:14px; }
+  }
 </style>
 </head>
 <body>
@@ -108,7 +281,10 @@
   </div>
   <div id="topRight">
     <div id="clock">☀ 08:00</div>
-    <div id="minimapWrap"><canvas id="minimap" width="148" height="148"></canvas></div>
+    <div id="minimapWrap">
+      <div id="mapTitle">✦ AETHERIA</div>
+      <canvas id="minimap" width="200" height="200"></canvas>
+    </div>
   </div>
   <div id="stats">
     <div class="barRow"><span>❤ HP</span><div class="bar"><div id="hpFill" style="width:100%"></div></div></div>
@@ -116,8 +292,15 @@
     <div class="barRow"><span>💎 Crystal</span><div class="bar"><div id="crFill" style="width:0%"></div></div></div>
     <div id="collectLine">💎 0 / 12 &nbsp;·&nbsp; 🍓 0</div>
   </div>
-  <div id="guide" class="hide"><div class="gTitle">🎯 Mission: recover the <b>12 Aether Crystals</b> and restore the light</div>
-    <div class="gKeys">Follow the <b>golden arrow</b> to Elder Mira · <kbd>WASD</kbd> move · <kbd>E</kbd> talk · <kbd>Space</kbd> attack</div></div>
+  <div id="guide" class="hide">
+    <div class="gKeys">
+      <kbd>WASD</kbd> Move &nbsp;·&nbsp;
+      <kbd>Shift</kbd> Sprint &nbsp;·&nbsp;
+      <kbd>E</kbd> Interact &nbsp;·&nbsp;
+      <kbd>Space</kbd> Attack &nbsp;·&nbsp;
+      <kbd>P</kbd> Pause
+    </div>
+  </div>
   <div id="prompt"></div>
   <div id="dialog"><div id="dialogName"></div><div id="dialogText"></div></div>
 </div>
@@ -214,7 +397,8 @@ function fbm(x, y, seed, oct) {
   for (let i = 0; i < oct; i++) { sum += amp * noise2(x * f, y * f, seed + i * 13); norm += amp; amp *= 0.5; f *= 2.03; }
   return sum / norm;
 }
-let SEED = 20261225;
+const CURATED_SEED = 20261226;
+let SEED = CURATED_SEED;
 function mulberry(seed) { return function() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /* ---------- world model ---------- */
@@ -231,6 +415,29 @@ function temperature(tx, ty) { return 1 - ty / WORLD_TILES + (fbm(tx * 0.02, ty 
 // biome ids: 0 deep water 1 water 2 sand 3 grass 4 forest 5 desert 6 rock 7 snow
 function biomeAt(tx, ty) {
   if (tx < 0 || ty < 0 || tx >= WORLD_TILES || ty >= WORLD_TILES) return 0;
+  // Dawnvale: composed opening landscape within the procedural island.
+  if (SEED === CURATED_SEED) {
+    const dx = tx - 110, dy = ty - 110;
+    const edge = noise2(tx * .19, ty * .19, 317) * 1.6;
+
+    if (Math.hypot(dx / 15, dy / 10) < .94 + edge * .09) {
+      // Crescent lake and sandy bank to the southwest.
+      const lake = Math.hypot((dx + 8.5) / 4.5, (dy - 3) / 3.3)
+                 + Math.sin(dy * 1.3) * .055
+                 + Math.cos(dx * 1.5) * .045;
+
+      if (lake < .64) return 0;
+      if (lake < 1.00) return 1;
+      if (lake < 1.22) return 2;
+
+      // Woodland around the meadow, leaving the centre open.
+      if (dy < -4.5 + edge || dx < -9 + edge ||
+          dx > 9 - edge || dy > 6.5 - edge) return 4;
+
+      return 3;
+    }
+  }
+
   const e = elevation(tx, ty), m = moisture(tx, ty), t = temperature(tx, ty);
   if (e < 0.30) return 0;
   if (e < 0.365) return 1;
@@ -253,6 +460,50 @@ function walkable(px, py) {
   return !isWater(b);
 }
 
+// Find all land tiles reachable from the spawn without crossing water.
+function reachableLand(px, py) {
+  const N = WORLD_TILES;
+  const marked = new Uint8Array(N * N);
+  const queue = new Int32Array(N * N);
+
+  const sx = Math.floor(px / TILE);
+  const sy = Math.floor(py / TILE);
+
+  let head = 0, tail = 0;
+  const start = sy * N + sx;
+
+  marked[start] = 1;
+  queue[tail++] = start;
+
+  function visit(x, y) {
+    if (x < 0 || y < 0 || x >= N || y >= N) return;
+
+    const id = y * N + x;
+    if (marked[id]) return;
+
+    if (isWater(biomeAt(x, y))) {
+      marked[id] = 2;
+      return;
+    }
+
+    marked[id] = 1;
+    queue[tail++] = id;
+  }
+
+  while (head < tail) {
+    const id = queue[head++];
+    const x = id % N;
+    const y = Math.floor(id / N);
+
+    visit(x - 1, y);
+    visit(x + 1, y);
+    visit(x, y - 1);
+    visit(x, y + 1);
+  }
+
+  return marked;
+}
+
 /* ---------- game state ---------- */
 const SAVE_KEY = 'aetheria-save-v1';
 let state = null;
@@ -270,16 +521,51 @@ function newState() {
     }
     if (score > bestScore) { bestScore = score; sx = tx * TILE + 22; sy = ty * TILE + 22; }
   }
+  if (SEED === CURATED_SEED) {
+    sx = 110.5 * TILE;
+    sy = 110.5 * TILE;
+  }
+
   const rnd = mulberry(SEED);
-  const crystals = [{ x: sx + 355, y: sy - 165, taken: false, bob: 0 }]; // first crystal visible from spawn: instant goal
+  const crystals = [];
+
+  if (SEED === CURATED_SEED) {
+    crystals.push({
+      x: sx + 6 * TILE,
+      y: sy + 2 * TILE,
+      taken: false,
+      bob: 0
+    });
+  }
+  const reachable = reachableLand(sx, sy);
+
   let guard = 0;
-  while (crystals.length < 12 && guard++ < 4000) {
+  while (crystals.length < 12 && guard++ < 12000) {
     const tx = 8 + Math.floor(rnd() * (WORLD_TILES - 16)), ty = 8 + Math.floor(rnd() * (WORLD_TILES - 16));
     const b = biomeAt(tx, ty);
-    if (isWater(b)) continue;
-    if (crystals.some(c => Math.hypot(c.x - tx * TILE, c.y - ty * TILE) < 900)) continue;
+    if (isWater(b) || reachable[ty * WORLD_TILES + tx] !== 1) continue;
+
+    const spacing = guard < 4000 ? 900 : guard < 8000 ? 450 : 100;
+
+    if (crystals.some(c =>
+      Math.hypot(c.x - (tx * TILE + 22), c.y - (ty * TILE + 22)) < spacing
+    )) continue;
     crystals.push({ x: tx * TILE + 22, y: ty * TILE + 22, taken: false, bob: rnd() * 6.28 });
   }
+  // Deterministic fallback for unusual procedural worlds.
+  if (crystals.length < 12) {
+    for (let id = 0; id < reachable.length && crystals.length < 12; id++) {
+      if (reachable[id] !== 1) continue;
+
+      const x = (id % WORLD_TILES + .5) * TILE;
+      const y = (Math.floor(id / WORLD_TILES) + .5) * TILE;
+
+      if (crystals.some(c => c.x === x && c.y === y)) continue;
+
+      crystals.push({ x, y, taken:false, bob:rnd() * 6.28 });
+    }
+  }
+
   const berries = [{x:sx-190,y:sy+130,taken:false,respawn:0},{x:sx+230,y:sy+180,taken:false,respawn:0}];
   guard = 0;
   while (berries.length < 60 && guard++ < 3000) {
@@ -289,13 +575,15 @@ function newState() {
     berries.push({ x: tx * TILE + 10 + rnd() * 24, y: ty * TILE + 10 + rnd() * 24, taken: false, respawn: 0 });
   }
   return {
-    seed: SEED, px: sx, py: sy, hp: 100, stamina: 100, facing: 1, walkPhase: 0, hop: 0, atkCd: 0, hurtCd: 0,
+    seed: SEED, spawnX: sx, spawnY: sy,
+    px: sx, py: sy, hp: 100, stamina: 100, facing: 1,
+    walkPhase: 0, hop: 0, atkCd: 0, hurtCd: 0,
     crystals, berries, crystalCount: 0, berryCount: 0, slimesKilled: 0,
     quest: 0, biomesSeen: {}, talkedTo: {}, dayTime: 0.34, playSeconds: 0, won: false, achievements: {}
   };
 }
 const QUESTS = [
-  { title: 'Meet the Elder', text: 'Find Elder Mira near the meadow (follow the ✦ marker)', check: s => s.talkedTo.mira },
+  { title: 'Meet the Elder', text: 'Talk to Elder Mira — gold ! marker', check: s => s.talkedTo.mira },
   { title: 'First Light', text: 'Recover 3 Aether Crystals 💎', sub: s => s.crystalCount + ' / 3', check: s => s.crystalCount >= 3 },
   { title: 'Explorer', text: 'Visit 4 different biomes', sub: s => Object.keys(s.biomesSeen).length + ' / 4 biomes', check: s => Object.keys(s.biomesSeen).length >= 4 },
   { title: 'Slime Trouble', text: 'Defeat 5 slimes with Space ⚔', sub: s => s.slimesKilled + ' / 5', check: s => s.slimesKilled >= 5 },
@@ -340,6 +628,11 @@ function spawnEntities() {
         if (walkable(x2, y2)) { x = x2; y = y2; break; }
       }
     }
+    if (id === 'mira' && SEED === CURATED_SEED) {
+      x = state.spawnX + 4 * TILE;
+      y = state.spawnY - 2 * TILE;
+    }
+
     npcs.push({ name, id, icon, line, x, y, homeX: x, homeY: y, t: rnd() * 10, dir: 1 });
   }
   animals = [];
@@ -633,6 +926,7 @@ function update(dt) {
   // NPCs amble around home
   for (const n of npcs) {
     n.t += dt;
+    if (n.id === 'mira' && SEED === CURATED_SEED) continue;
     const tx = n.homeX + Math.sin(n.t * 0.23 + n.homeY) * 90;
     const ty = n.homeY + Math.cos(n.t * 0.19 + n.homeX) * 70;
     if (walkable(tx, ty)) { n.dir = tx >= n.x ? 1 : -1; n.x += (tx - n.x) * dt * 0.35; n.y += (ty - n.y) * dt * 0.35; }
@@ -667,7 +961,9 @@ function update(dt) {
       burst(state.px, state.py, 16, '#ff8fa0', 130, 0.6, 4, 120);
       floater(state.px, state.py - 48, '-9 HP', '#ff9aa8');
       if (state.hp <= 0) {
-        state.hp = 55; state.px = WORLD / 2; state.py = WORLD / 2;
+        state.hp = 55;
+        state.px = state.spawnX ?? WORLD / 2;
+        state.py = state.spawnY ?? WORLD / 2;
         // nudge back onto land
         for (let r = 0; r < 60 && !walkable(state.px, state.py); r++) { state.px += TILE; }
         toast('💫 You fainted', 'You wake in the meadow, crystals safe');
@@ -719,6 +1015,193 @@ function shade(hex, amt) {
   r = Math.max(0, Math.min(255, r)); g = Math.max(0, Math.min(255, g)); b = Math.max(0, Math.min(255, b));
   return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
+// Dawnvale's branching road network and landmark.
+let dawnRoad = null;
+const dawnTest = document.createElement('canvas').getContext('2d');
+
+function getDawnRoad() {
+  if (dawnRoad) return dawnRoad;
+
+  const x = 110.5 * TILE, y = 110.5 * TILE;
+  const p = new Path2D();
+
+  // West: watchtower to village crossroads.
+  p.moveTo(x - 176, y + 15);
+  p.bezierCurveTo(x - 100, y + 16, x - 88, y - 29, x, y + 15);
+
+  // Northeast: Elder Mira.
+  p.moveTo(x, y + 15);
+  p.bezierCurveTo(x + 68, y + 29, x + 92, y - 73, x + 176, y - 73);
+
+  // Southeast: crystal shrine.
+  p.moveTo(x + 32, y + 14);
+  p.bezierCurveTo(x + 99, y + 11, x + 144, y + 119, x + 264, y + 103);
+
+  // Road continuing north into the forest.
+  p.moveTo(x + 176, y - 73);
+  p.bezierCurveTo(x + 246, y - 99, x + 171, y - 194, x + 278, y - 308);
+
+  // Southern exit from the crossroads.
+  p.moveTo(x, y + 15);
+  p.bezierCurveTo(x - 42, y + 112, x + 80, y + 161, x + 45, y + 308);
+
+  dawnRoad = p;
+  return p;
+}
+
+function nearDawnRoad(x, y) {
+  if (SEED !== CURATED_SEED) return false;
+
+  const cx = 110.5 * TILE, cy = 110.5 * TILE;
+  if (Math.abs(x - cx) > 370 || Math.abs(y - cy) > 400) return false;
+
+  // Keep the tower footprint and gameplay destinations visible.
+  if (Math.hypot(x - (cx - 176), y - cy) < 86) return true;
+  if (Math.hypot(x - (cx + 176), y - (cy - 88)) < 66) return true;
+  if (Math.hypot(x - (cx + 264), y - (cy + 88)) < 60) return true;
+  if (Math.hypot(x - cx, y - cy) < 62) return true;
+
+  dawnTest.lineWidth = 66;
+  dawnTest.lineCap = 'round';
+  return dawnTest.isPointInStroke(getDawnRoad(), x, y);
+}
+
+function drawDawnRoad() {
+  const road = getDawnRoad();
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  for (const [width, color] of [
+    [42, 'rgba(61,76,30,.24)'],
+    [36, '#b68c52'],
+    [31, '#dfb878'],
+    [23, '#efcf91']
+  ]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke(road);
+  }
+
+  // Broken highlights suggest worn cobblestones.
+  ctx.setLineDash([3, 12, 6, 17]);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(255,242,188,.66)';
+  ctx.stroke(road);
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawDawnTower(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Ground shadow.
+  ctx.fillStyle = 'rgba(22,42,34,.32)';
+  ctx.beginPath();
+  ctx.ellipse(9, 7, 55, 15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Stone tower.
+  ctx.fillStyle = '#51485d';
+  ctx.fillRect(-34, -85, 68, 88);
+  ctx.fillStyle = '#d9c5a2';
+  ctx.fillRect(-30, -81, 60, 81);
+  ctx.fillStyle = '#ac987f';
+  ctx.fillRect(13, -81, 17, 81);
+
+  // Stone courses.
+  ctx.strokeStyle = 'rgba(89,68,62,.31)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    const yy = -75 + i * 13;
+    ctx.beginPath();
+    ctx.moveTo(-30, yy);
+    ctx.lineTo(30, yy);
+    ctx.moveTo(i % 2 ? -13 : 5, yy);
+    ctx.lineTo(i % 2 ? -13 : 5, yy + 13);
+    ctx.stroke();
+  }
+
+  // Arched doorway.
+  ctx.fillStyle = '#473447';
+  ctx.beginPath();
+  ctx.roundRect(-12, -32, 24, 34, [12,12,0,0]);
+  ctx.fill();
+  ctx.fillStyle = '#8c5135';
+  ctx.beginPath();
+  ctx.roundRect(-8, -27, 16, 27, [8,8,0,0]);
+  ctx.fill();
+  ctx.fillStyle = '#ffe298';
+  ctx.fillRect(3, -13, 3, 3);
+
+  // Bright windows.
+  for (const wx of [-17, 9]) {
+    ctx.fillStyle = '#44384a';
+    ctx.fillRect(wx, -64, 10, 18);
+    ctx.fillStyle = '#ffe491';
+    ctx.fillRect(wx + 2, -62, 6, 14);
+  }
+
+  // Timber balcony.
+  ctx.fillStyle = '#563646';
+  ctx.fillRect(-41, -85, 82, 10);
+  ctx.fillStyle = '#a85e3c';
+  ctx.fillRect(-39, -84, 78, 5);
+
+  // Distinct red roof.
+  ctx.fillStyle = '#743044';
+  ctx.beginPath();
+  ctx.moveTo(-47, -84);
+  ctx.lineTo(0, -140);
+  ctx.lineTo(47, -84);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#e45d45';
+  ctx.beginPath();
+  ctx.moveTo(-40, -88);
+  ctx.lineTo(0, -135);
+  ctx.lineTo(14, -88);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#ff9970';
+  ctx.beginPath();
+  ctx.moveTo(-35, -91);
+  ctx.lineTo(0, -135);
+  ctx.lineTo(-13, -91);
+  ctx.closePath();
+  ctx.fill();
+
+  // Animated gold pennant.
+  ctx.fillStyle = '#614448';
+  ctx.fillRect(-2, -169, 4, 35);
+  ctx.fillStyle = '#ffcf55';
+  ctx.beginPath();
+  ctx.moveTo(2, -168);
+  ctx.lineTo(35, -161 + Math.sin(elapsed * 3) * 3);
+  ctx.lineTo(2, -151);
+  ctx.closePath();
+  ctx.fill();
+
+  // Landmark nameplate.
+  ctx.font = '800 14px system-ui';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(14,25,46,.9)';
+  ctx.beginPath();
+  ctx.roundRect(-72, 16, 144, 27, 10);
+  ctx.fill();
+  ctx.strokeStyle = '#f5ce7c';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#fff0bd';
+  ctx.fillText('Dawnwatch Tower', 0, 29);
+
+  ctx.restore();
+}
+
 function drawTree(x, y, s, pine, snowy) {
   ctx.fillStyle = 'rgba(0,0,0,0.20)';
   ctx.beginPath(); ctx.ellipse(x, y + 4 * s, 17 * s, 6 * s, 0, 0, 6.283); ctx.fill();
@@ -888,6 +1371,7 @@ function render() {
     // deterministic props per tile
     const p = hash2(tx * 7 + 1, ty * 7 + 2, SEED + 11);
     const px2 = x + 12 + hash2(tx, ty, 31) * 20, py2 = y + 26 + hash2(tx, ty, 37) * 12;
+    if (nearDawnRoad(px2, py2)) continue;
     if (b === 4 && p < 0.52) props.push({ y: py2, fn: () => drawTree(px2, py2, 0.95 + p, p < 0.26, false) });
     else if (b === 3 && p < 0.10) props.push({ y: py2, fn: () => drawTree(px2, py2, 0.85 + p * 2, false, false) });
     else if (b === 7 && p < 0.20) props.push({ y: py2, fn: () => drawTree(px2, py2, 0.9 + p, true, true) });
@@ -895,6 +1379,24 @@ function render() {
     else if ((b === 6 || b === 7) && p < 0.30) props.push({ y: py2, fn: () => drawRock(px2, py2, 0.8 + p, b === 7) });
     else if (b === 2 && p < 0.06) props.push({ y: py2, fn: () => drawRock(px2, py2, 0.55, false) });
   }
+  // Paint roads beneath entities, with the tower in the depth sort.
+  if (SEED === CURATED_SEED) {
+    const dx = state.spawnX - camX;
+    const dy = state.spawnY - camY;
+
+    if (dx > -400 && dx < W + 400 &&
+        dy > -400 && dy < H + 400) {
+      drawDawnRoad();
+
+      const towerX = state.spawnX - 176;
+      const towerY = state.spawnY;
+      props.push({
+        y: towerY,
+        fn: () => drawDawnTower(towerX, towerY)
+      });
+    }
+  }
+
   // berries
   for (const b of state.berries) {
     if (b.taken || b.x < camX - 60 || b.x > camX + W + 60 || b.y < camY - 60 || b.y > camY + H + 60) continue;
@@ -913,9 +1415,44 @@ function render() {
       const glow = ctx.createRadialGradient(c.x, c.y - 18 + bobY, 4, c.x, c.y - 18 + bobY, 74);
       glow.addColorStop(0, 'rgba(140,232,255,0.55)'); glow.addColorStop(1, 'rgba(140,232,255,0)');
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(c.x, c.y - 18 + bobY, 74, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(140,232,255,' + (0.10 + 0.05 * Math.sin(elapsed * 3 + c.bob)) + ')';
-      ctx.fillRect(c.x - 3, c.y - 260, 6, 240);
-      ctx.save(); ctx.translate(c.x, c.y - 18 + bobY); ctx.rotate(Math.sin(elapsed * 1.6 + c.bob) * 0.14);
+      ctx.save();
+
+      const beam = ctx.createLinearGradient(c.x, c.y - 190, c.x, c.y);
+      beam.addColorStop(0, 'rgba(118,240,255,0)');
+      beam.addColorStop(.65, 'rgba(139,243,255,.22)');
+      beam.addColorStop(1, 'rgba(220,255,255,.62)');
+
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(c.x - 24, c.y - 190);
+      ctx.lineTo(c.x + 24, c.y - 190);
+      ctx.lineTo(c.x + 8, c.y);
+      ctx.lineTo(c.x - 8, c.y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#cbffff';
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = '#42edff';
+      ctx.shadowBlur = 13;
+      ctx.beginPath();
+      ctx.ellipse(c.x, c.y + 8, 32, 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let i = 0; i < 7; i++) {
+        const phase = elapsed * 1.4 + i * .9 + c.bob;
+        const sx = c.x + Math.cos(phase) * 32;
+        const sy = c.y - 22 - ((elapsed * 27 + i * 13) % 80);
+        ctx.fillStyle = '#e8ffff';
+        ctx.fillRect(sx - 1.5, sy - 4, 3, 8);
+        ctx.fillRect(sx - 4, sy - 1.5, 8, 3);
+      }
+
+      ctx.restore();
+      ctx.save();
+      ctx.translate(c.x, c.y - 25 + bobY);
+      ctx.scale(1.28, 1.28);
+      ctx.rotate(Math.sin(elapsed * 1.6 + c.bob) * .14);
       const cg = ctx.createLinearGradient(0, -26, 0, 24);
       cg.addColorStop(0, '#e6fbff'); cg.addColorStop(0.5, '#6fd8f7'); cg.addColorStop(1, '#2b7fd4');
       ctx.fillStyle = cg;
@@ -942,16 +1479,61 @@ function render() {
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
       ctx.beginPath(); ctx.ellipse(n.x, n.y + 17, 14, 5.4, 0, 0, 6.283); ctx.fill();
       const bob = Math.sin(elapsed * 2.4 + n.homeX) * 2;
-      ctx.font = '36px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(n.icon, n.x, n.y - 12 + bob);
+      if (n.id === 'mira') {
+        ctx.save(); ctx.translate(n.x, n.y + bob);
+        ctx.strokeStyle = '#7a4a2b'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(20, 14); ctx.lineTo(26, -34); ctx.stroke();
+        ctx.fillStyle = '#ffd76e'; ctx.shadowColor = '#ffb300'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(27, -38, 6, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.fillStyle = '#5b4396';
+        ctx.beginPath(); ctx.moveTo(-15, 16); ctx.lineTo(-8, -14); ctx.lineTo(8, -14); ctx.lineTo(15, 16); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#7a5fc0'; ctx.fillRect(-8, -14, 7, 30);
+        ctx.fillStyle = '#ffd76e'; ctx.fillRect(-11, 2, 22, 4);
+        ctx.fillStyle = '#f2f2f2';
+        ctx.beginPath(); ctx.moveTo(-7, -18); ctx.lineTo(7, -18); ctx.lineTo(0, 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f6c99b'; ctx.beginPath(); ctx.arc(0, -22, 9, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#2b2b3a'; ctx.fillRect(-5, -24, 3, 3); ctx.fillRect(3, -24, 3, 3);
+        ctx.fillStyle = '#46337a';
+        ctx.beginPath(); ctx.ellipse(0, -29, 17, 5, 0, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-11, -30); ctx.lineTo(3, -54); ctx.lineTo(12, -30); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe9a8'; ctx.font = '11px serif'; ctx.textAlign = 'center'; ctx.fillText('✦', 1, -40);
+        ctx.restore();
+      } else {
+        ctx.font = '48px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(n.icon, n.x, n.y - 16 + bob);
+      }
       ctx.font = '700 12.5px system-ui,sans-serif';
       const tw = ctx.measureText(n.name).width + 16;
       ctx.fillStyle = 'rgba(8,14,34,0.66)';
-      ctx.beginPath(); ctx.roundRect(n.x - tw / 2, n.y - 52 + bob, tw, 19, 9); ctx.fill();
-      ctx.fillStyle = '#ffe9a8'; ctx.fillText(n.name, n.x, n.y - 42 + bob);
+      ctx.beginPath(); ctx.roundRect(n.x - tw / 2, n.y - 62 + bob, tw, 19, 9); ctx.fill();
+      ctx.fillStyle = '#ffe9a8'; ctx.fillText(n.name, n.x, n.y - 52 + bob);
       if (state.quest === 0 && n.id === 'mira') {
-        ctx.fillStyle = '#ffd76e'; ctx.font = '22px serif';
-        ctx.fillText('✦', n.x, n.y - 72 + Math.sin(elapsed * 3.4) * 5);
+        const markerY = n.y - 81 + Math.sin(elapsed * 3.4) * 4;
+
+        ctx.save();
+        ctx.translate(n.x, markerY);
+        ctx.shadowColor = '#ffb300';
+        ctx.shadowBlur = 12;
+
+        ctx.fillStyle = '#ffcf43';
+        ctx.strokeStyle = '#784411';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -20);
+        ctx.lineTo(17, 0);
+        ctx.lineTo(0, 22);
+        ctx.lineTo(-17, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.font = '900 25px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#55340c';
+        ctx.fillText('!', 0, -1);
+        ctx.restore();
       }
     }});
   }
@@ -962,7 +1544,13 @@ function render() {
     ctx.beginPath(); ctx.ellipse(state.px, state.py + 20, pr, pr * 0.36, 0, 0, 6.283); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,215,110,0.30)'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.ellipse(state.px, state.py + 20, pr + 5, (pr + 5) * 0.36, 0, 0, 6.283); ctx.stroke();
-    ctx.save(); ctx.translate(state.px, state.py + 20); ctx.scale(1.14, 1.14); ctx.translate(-state.px, -(state.py + 20));
+    ctx.save();
+    ctx.translate(state.px, state.py + 20);
+    ctx.scale(1.38, 1.38);
+    ctx.translate(-state.px, -(state.py + 20));
+    ctx.shadowColor = 'rgba(13,29,65,.48)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetY = 3;
     drawCharacter(state.px, state.py, state.facing, state.hop, state.hurtCd > 0.55);
     ctx.restore();
   }});
@@ -1034,7 +1622,7 @@ function render() {
 }
 let mmCache = null, mmCacheSeed = -1;
 function drawMinimap() {
-  const S = 148;
+  const S = mm.width;
   if (!mmCache || mmCacheSeed !== SEED) {
     mmCache = document.createElement('canvas'); mmCache.width = S; mmCache.height = S;
     const g = mmCache.getContext('2d');
@@ -1048,6 +1636,22 @@ function drawMinimap() {
     g.putImageData(img, 0, 0); mmCacheSeed = SEED;
   }
   mmx.drawImage(mmCache, 0, 0);
+
+  // Show how little of the island fits on screen.
+  mmx.save();
+  mmx.fillStyle = 'rgba(255,248,195,.14)';
+  mmx.strokeStyle = 'rgba(15,25,50,.85)';
+  mmx.lineWidth = 3;
+  mmx.fillRect(camX / WORLD * S, camY / WORLD * S,
+               W / WORLD * S, H / WORLD * S);
+  mmx.strokeRect(camX / WORLD * S, camY / WORLD * S,
+                 W / WORLD * S, H / WORLD * S);
+  mmx.strokeStyle = '#fff2b1';
+  mmx.lineWidth = 1.4;
+  mmx.strokeRect(camX / WORLD * S, camY / WORLD * S,
+                 W / WORLD * S, H / WORLD * S);
+  mmx.restore();
+
   // crystals
   mmx.fillStyle = '#aef4ff';
   for (const c of state.crystals) if (!c.taken) {
@@ -1089,7 +1693,7 @@ function drawQuestArrow() {
   ctx.restore();
   ctx.font = '700 12.5px system-ui'; ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(8,14,34,0.7)';
-  const label = dist + 'm';
+  const label = dist + ' tiles';
   const tw = ctx.measureText(label).width + 14;
   ctx.beginPath(); ctx.roundRect(ax - tw / 2, ay + 14, tw, 18, 9); ctx.fill();
   ctx.fillStyle = '#ffe9a8'; ctx.fillText(label, ax, ay + 27);
@@ -1097,8 +1701,14 @@ function drawQuestArrow() {
 
 /* ---------- flow ---------- */
 function startGame(fresh) {
+  document.body.classList.remove('preview');
   initAudio();
-  if (fresh === 'curated') { SEED = 20261225; state = newState(); } // first run: hand-picked seed, guaranteed opening vista
+
+  if (fresh) {
+    weather = 'clear';
+    weatherTimer = 90;
+  }
+  if (fresh === 'curated') { SEED = CURATED_SEED; state = newState(); }
   else if (fresh) { SEED = Math.floor(Math.random() * 1e9); state = newState(); }
   else if (!state) state = newState();
   spawnEntities();
@@ -1109,11 +1719,12 @@ function startGame(fresh) {
   document.getElementById('winMenu').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   updateQuestUI(); checkQuests();
-  toast('Welcome to Aetheria', '✦ Follow the golden arrow');
+  clearTimeout(toastTimer);
+  document.getElementById('toast').classList.remove('show');
   const guide = document.getElementById('guide');
   guide.classList.remove('hide');
   clearTimeout(window.__guideTimer);
-  window.__guideTimer = setTimeout(() => guide.classList.add('hide'), 26000);
+  window.__guideTimer = setTimeout(() => guide.classList.add('hide'), 8000);
   tone(392, 0.4, 'triangle', 0.12); tone(587, 0.5, 'triangle', 0.10, null, 0.14);
 }
 function pauseGame() {
@@ -1141,18 +1752,29 @@ window.addEventListener('beforeunload', () => { if (state && mode !== 'menu') sa
 setInterval(() => { if (mode === 'play') saveGame(true); }, 20000);
 refreshContinue();
 
-/* menu backdrop: slow pan over a preview world */
-state = newState(); spawnEntities();
-camX = state.px - W / 2; camY = state.py - H / 2;
+/* Live title screen: show the actual opening world and minimap. */
+state = newState();
+spawnEntities();
+
+document.body.classList.add('preview');
+document.getElementById('hud').classList.remove('hidden');
+updateQuestUI();
+
+camX = state.px - W * .46;
+camY = state.py - H * .43;
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (mode === 'play') update(dt);
   else if (mode === 'menu') {
-    elapsed += dt; state.dayTime = (state.dayTime + dt / 300) % 1;
-    camX += dt * 26; camY += Math.sin(elapsed * 0.11) * dt * 14;
-    if (camX > WORLD - W - 200) camX = state.px - W / 2;
+    elapsed += dt;
+    state.dayTime = .42;
+    weather = 'clear';
+
+    // Keep the hero, tower and destinations in frame indefinitely.
+    camX = state.px - W * .46 + Math.sin(elapsed * .24) * 7;
+    camY = state.py - H * .43 + Math.sin(elapsed * .31) * 4;
     for (const a of animals) a.hop += dt * 7;
   }
   render();
