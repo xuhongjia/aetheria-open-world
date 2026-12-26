@@ -12,7 +12,7 @@ spr={c,ax,ay};if(propSprites.size>260)propSprites.clear();propSprites.set(key,sp
 function drawBakedTree(x,y,s,variant,seed){
 const bucket=Math.round(s*6)/6,seedBucket=Math.floor(seed*5);
 const key='tree|'+variant+'|'+bucket+'|'+seedBucket+'|'+(restorationStage()>=2?1:0);
-const spr=bakedSprite(key,168*bucket,205*bucket,78*bucket,190*bucket,
+const spr=bakedSprite(key,216*bucket,212*bucket,82*bucket,192*bucket,
 ()=>drawTree(0,0,bucket,variant,seedBucket/5+0.1));ctx.drawImage(spr.c,Math.round(x-spr.ax),Math.round(y-spr.ay));
 if(variant==='ancient')glowPoints.push({x:x+30*s,y:y-43*s,r:74,rgb:'255,196,96',alpha:0.62});if(variant==='cherry')for(let i=0;i<4;i++){
 const ph=(elapsed*0.14+i*0.27+seed)%1;ctx.fillStyle='rgba(251,194,218,'+(0.9*(1-ph))+')';ctx.beginPath();
@@ -20,8 +20,8 @@ ctx.ellipse(x-18*s+ph*52*s+Math.sin(elapsed*2+i*3)*5,
 y-62*s+ph*58*s,3.4,2.1,ph*5,0,TAU);ctx.fill();}}
 function drawBakedProp(kind,x,y,s,seed,painter){
 const bucket=Math.round(s*6)/6,seedBucket=Math.floor(seed*5);
-const spr=bakedSprite(kind+'|'+bucket+'|'+seedBucket,120*bucket,130*bucket,
-60*bucket,116*bucket,()=>painter(bucket,seedBucket/5+0.1));ctx.drawImage(spr.c,Math.round(x-spr.ax),Math.round(y-spr.ay));}
+const spr=bakedSprite(kind+'|'+bucket+'|'+seedBucket,156*bucket,134*bucket,
+62*bucket,118*bucket,()=>painter(bucket,seedBucket/5+0.1));ctx.drawImage(spr.c,Math.round(x-spr.ax),Math.round(y-spr.ay));}
 function collectVegetationProps(props){
 const stage=restorationStage();
 const tx0=Math.max(0,Math.floor(camX/TILE)-1),ty0=Math.max(0,Math.floor(camY/TILE)-1);
@@ -44,6 +44,9 @@ const nearWater=isWater(biomeAt(tx+1,ty))||isWater(biomeAt(tx-1,ty))||
 isWater(biomeAt(tx,ty+1))||isWater(biomeAt(tx,ty-1));
 const distShrine=Math.hypot(tx-PLACES.shrine.tx,ty-PLACES.shrine.ty);
 const distVillage=Math.hypot(tx-PLACES.village.tx,ty-PLACES.village.ty);
+/* Thin incidental foliage around Dawnvale so houses, plaza and characters
+   carry the village frame instead of competing with a wall of trees. */
+if(distVillage<9.5&&seed<0.48)continue;
 const treeScale=(0.82+seed*0.62)*(seed>0.965?1.45:1);
 const withered=(b===3||b===4)&&hash2(tx,ty,201)<0.15*(1-stage/4);
 const pickDeciduous=()=>{
@@ -182,13 +185,60 @@ ctx.fillStyle='#aef4ff';ctx.font='700 12.5px system-ui';
 ctx.fillText('Warden of Frostspire — mind the slam',W/2,84);ctx.restore();}}
 drawMinimap();drawQuestArrow();
 if(typeof atlasOpen!=='undefined'&&atlasOpen&&frameCount%8===0)drawWorldAtlas();}
+/* Cinematic light pass: one north-west sun grades the whole frame — warm
+   highlights toward the light, cool blue shade away from it — with slow
+   volumetric shafts slanting along the same axis as the cast shadows. */
+function drawSunGrade(dl){
+if(dl<0.06)return;
+ctx.save();
+const grade=ctx.createLinearGradient(0,0,W,H);
+grade.addColorStop(0,'rgba(255,198,112,'+(0.27*dl)+')');
+grade.addColorStop(0.42,'rgba(255,214,150,'+(0.05*dl)+')');
+grade.addColorStop(0.72,'rgba(38,58,110,'+(0.07+0.05*(1-dl))+')');
+grade.addColorStop(1,'rgba(16,28,72,'+(0.27+0.10*(1-dl))+')');
+ctx.globalCompositeOperation='soft-light';ctx.fillStyle=grade;ctx.fillRect(0,0,W,H);
+ctx.globalCompositeOperation='screen';
+drawGlow(W*0.10,H*0.04,460,'255,205,130',0.40*dl);
+drawGlow(W*0.30,H*0.16,300,'255,226,170',0.13*dl);
+ctx.restore();}
+function drawLightShafts(dl){
+if(dl<0.16)return;
+const dusk=1-Math.abs(dl-0.55)/0.55;
+const strength=0.45+0.55*Math.max(0,dusk);
+ctx.save();ctx.globalCompositeOperation='screen';
+for(let i=0;i<5;i++){
+const drift=Math.sin(elapsed*0.16+i*1.7)*26;
+const x=W*(0.02+i*0.21)+drift,band=W*(0.055+0.02*Math.sin(i*2.3));
+const grad=ctx.createLinearGradient(x,0,x+band,0);
+const peak=(0.17-0.020*i)*strength*Math.min(1,dl+0.25);
+grad.addColorStop(0,'rgba(255,224,170,0)');
+grad.addColorStop(0.5,'rgba(255,224,170,'+peak+')');
+grad.addColorStop(1,'rgba(255,224,170,0)');
+ctx.fillStyle=grad;ctx.beginPath();
+ctx.moveTo(x,-90);ctx.lineTo(x+band,-90);
+ctx.lineTo(x+band-H*0.52,H+90);ctx.lineTo(x-H*0.52,H+90);
+ctx.closePath();ctx.fill();}
+/* Local shafts rise from the brightest landmarks and crystals. */
+for(const gp of glowPoints){
+if(gp.r<70)continue;
+const x=gp.x-camX,y=gp.y-camY;
+if(x<-160||x>W+160||y<-80||y>H+220)continue;
+const beam=ctx.createLinearGradient(0,y-300,0,y);
+beam.addColorStop(0,'rgba('+gp.rgb+',0)');
+beam.addColorStop(0.72,'rgba('+gp.rgb+','+(0.16*strength)+')');
+beam.addColorStop(1,'rgba('+gp.rgb+','+(0.30*strength)+')');
+ctx.fillStyle=beam;ctx.beginPath();
+ctx.moveTo(x-13,y);ctx.lineTo(x+13,y);
+ctx.lineTo(x-58,y-300);ctx.lineTo(x-104,y-300);
+ctx.closePath();ctx.fill();}
+ctx.restore();}
 function drawAtmosphere(dl){
 ctx.save();for(const c of clouds){
 const cx=((c.x+elapsed*c.v-camX*0.55)%(W+560)+W+560)%(W+560)-280;
-const cy=((c.y-camY*0.55)%(H+340)+H+340)%(H+340)-170;ctx.globalAlpha=0.10+(weather!=='clear'?0.07:0);
-ctx.drawImage(glowSprite('16,28,54'),cx-190*c.s,cy-62*c.s,380*c.s,124*c.s);}ctx.restore();if(dl>0.45){
-ctx.save();ctx.globalCompositeOperation='screen';drawGlow(W*0.16,H*0.10,340,'255,205,130',0.20*dl);ctx.restore();
-ctx.fillStyle='rgba(255,190,90,'+(0.045*dl)+')';ctx.fillRect(0,0,W,H);}if(dl<0.98){
+const cy=((c.y-camY*0.55)%(H+340)+H+340)%(H+340)-170;ctx.globalAlpha=0.17+(weather!=='clear'?0.08:0);
+ctx.drawImage(glowSprite('14,30,52'),cx-150*c.s,cy-48*c.s,430*c.s,132*c.s);}ctx.restore();
+drawSunGrade(dl);drawLightShafts(dl);if(dl>0.45){
+ctx.fillStyle='rgba(255,190,90,'+(0.035*dl)+')';ctx.fillRect(0,0,W,H);}if(dl<0.98){
 const night=1-dl;ctx.fillStyle='rgba(10,16,52,'+(night*0.50)+')';ctx.fillRect(0,0,W,H);if(dl>0.15&&dl<0.62)
 {ctx.fillStyle='rgba(255,140,70,'+(0.15*Math.sin((dl-0.15)/0.47*Math.PI))+')';ctx.fillRect(0,0,W,H);}
 ctx.save();ctx.globalCompositeOperation='screen';

@@ -9,8 +9,18 @@ let glowPoints=[];
 let frameCount=0;
 function ellipse(x,y,rx,ry,color){
 ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();}
+/* One sun for the whole world: warm light falls from the north-west, so every
+   contact shadow stretches long toward the south-east with a soft penumbra. */
 function groundShadow(x,y,rx,ry,alpha){
-ellipse(x+rx*0.35,y+ry*0.5,rx,ry,'rgba(18,34,26,'+(alpha||0.22)+')');}
+const a=alpha||0.22;
+ctx.save();ctx.translate(x,y);ctx.rotate(0.30);
+ctx.fillStyle='rgba(16,34,40,'+(a*0.42)+')';
+ctx.beginPath();ctx.ellipse(rx*1.05,ry*0.55,rx*1.75,ry*0.92,0,0,TAU);ctx.fill();
+ctx.fillStyle='rgba(14,32,30,'+(a*0.72)+')';
+ctx.beginPath();ctx.ellipse(rx*0.55,ry*0.30,rx*1.18,ry*0.96,0,0,TAU);ctx.fill();
+ctx.fillStyle='rgba(10,26,26,'+Math.min(0.5,a*1.25)+')';
+ctx.beginPath();ctx.ellipse(rx*0.16,ry*0.12,rx*0.82,ry*0.88,0,0,TAU);ctx.fill();
+ctx.restore();}
 function nameplate(x,y,text,icon){
 if(document.body.classList.contains('boss'))return;
 if(mode!=='menu'&&Math.hypot(x-state.px,y-state.py)>560)return;
@@ -93,11 +103,23 @@ const m=0.86+band*0.20;r*=m;gg*=m;bb*=m;}else if(bHere===2){
 const m=0.95+n2*0.09;r*=m;gg*=m;bb*=m;}if(bHere>1){
 const eNW=elevationAt(Math.round(fx)-1,Math.round(fy)-1);
 const eSE=elevationAt(Math.round(fx)+1,Math.round(fy)+1);
-const sh=1+Math.max(-0.30,Math.min(0.24,(eNW-eSE)*1.7));r*=sh;gg*=sh;bb*=sh;if(bHere===7&&sh<0.99){
+const slope=Math.max(-0.42,Math.min(0.34,(eNW-eSE)*2.35));
+const sh=1+slope;r*=sh;gg*=sh;bb*=sh;
+/* Slopes facing the sun warm up; slopes turned away fall into blue shade. */
+if(slope>0){r+=slope*34;gg+=slope*17;bb-=slope*12;}
+else{r+=slope*20;gg+=slope*6;bb-=slope*30;}
+if(bHere===7&&sh<0.99){
 const t=Math.min(0.55,(0.99-sh)*2.2);r+=(168-r)*t;gg+=(198-gg)*t;bb+=(236-bb)*t;}}else{
 const m=0.94+n2*0.12;r*=m;gg*=m;bb*=m;}{
 const stage=restorationStage();
-const sat=0.84+stage*0.055,grey=(r+gg+bb)/3;r=(grey+(r-grey)*sat)*(1+stage*0.012);gg=grey+(gg-grey)*sat;bb=(grey+(bb-grey)*sat)*(1-stage*0.010);}
+const sat=0.88+stage*0.055,grey=(r+gg+bb)/3;r=(grey+(r-grey)*sat)*(1+stage*0.012);gg=grey+(gg-grey)*sat;bb=(grey+(bb-grey)*sat)*(1-stage*0.010);
+/* Cinematic split-tone baked into the chunk: teal-blue shadows, warm
+   highlights, and a gentle S-curve so darks deepen without going muddy. */
+const lum=(r*0.30+gg*0.59+bb*0.11)/255;
+const curve=1+(lum-0.5)*0.16;
+r=128+(r-128)*curve;gg=128+(gg-128)*curve;bb=128+(bb-128)*curve;
+const shadeAmt=Math.max(0,0.55-lum),hiAmt=Math.max(0,lum-0.45);
+r-=shadeAmt*16;r+=hiAmt*22;gg-=shadeAmt*4;gg+=hiAmt*9;bb+=shadeAmt*26;bb-=hiAmt*15;}
 const k=(j*S+i)*4;img.data[k]=r;img.data[k+1]=gg;img.data[k+2]=bb;img.data[k+3]=255;}sg.putImageData(img,0,0);
 g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(small,0,0,CHUNK_PX,CHUNK_PX);g.save();g.translate(-ox,-oy);
 drawGroundPatches(g,ox,oy);for(let ty=cy*CHUNK_TILES;ty<(cy+1)*CHUNK_TILES;ty++)

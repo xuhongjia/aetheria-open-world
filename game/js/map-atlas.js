@@ -96,7 +96,7 @@ const regions=[
 ['DAWNVALE',103,92,'#5c4a1e'],['THE HIGHLANDS',166,142,'#4a4e66'],
 ['GOLDEN COAST',44,156,'#8a6a30'],['FROSTSPIRE REACH',98,202,'#3d5a7d']
 ];for(const[label,tx,ty,col]of regions){
-g.font='900 17px Georgia,serif';g.fillStyle='rgba(255,248,230,.9)';
+g.font='900 18px Georgia,serif';g.lineWidth=5;g.strokeStyle='rgba(255,248,230,.92)';g.strokeText(label,mx(tx),my(ty));g.fillStyle='rgba(255,248,230,.9)';
 g.fillText(label,mx(tx)+1.4,my(ty)+1.4);g.fillText(label,mx(tx)-1.4,my(ty)-1.4);
 g.fillStyle=col;g.fillText(label,mx(tx),my(ty));}
 {const restoredAt=[PLACES.tower,PLACES.village,PLACES.shrine,PLACES.frostspire];
@@ -107,7 +107,7 @@ g.setLineDash([]);}g.font='800 11.5px system-ui';
 const labelOff={'Dawnwatch Tower':[-56,16],'Dawnvale Village':[-34,-40],'Sunwind Mill':[56,15],
 'Sakura Shrine':[54,17],'Mistfall':[-38,-24],'Frostspire Sanctuary':[0,15]};for(const[p,icon]of LANDMARK_ICONS){
 const x=mx(p.tx),y=my(p.ty);const[lox,loy]=labelOff[p.name]||[0,14];g.fillStyle='rgba(8,18,40,.92)';g.beginPath();g.arc(x,y,13,0,TAU);g.fill();
-g.strokeStyle='#ffd76e';g.lineWidth=2.2;g.stroke();g.fillStyle='#ffe9a8';g.font='15px serif';g.fillText(icon,x,y+0.5);g.font='800 12.5px system-ui';
+g.strokeStyle='#ffd76e';g.lineWidth=2.2;g.stroke();g.fillStyle='#ffe9a8';g.font='15px serif';g.fillText(icon,x,y+0.5);g.font='800 13.5px system-ui';
 const tw=g.measureText(p.name).width+14;g.fillStyle='rgba(8,18,40,.85)';g.beginPath();g.roundRect(x+lox-tw/2,y+loy,tw,20,9);g.fill();
 g.fillStyle='#fff0bd';g.fillText(p.name,x+lox,y+loy+10.5);}g.fillStyle='#57c8ff';for(const c of state.crystals)if(!c.taken){
 const x=mx(c.x/TILE),y=my(c.y/TILE);g.save();g.translate(x,y);g.rotate(0.785);g.fillRect(-4.6,-4.6,9.2,9.2);

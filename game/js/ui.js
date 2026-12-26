@@ -49,7 +49,9 @@ document.getElementById('questSub').textContent=(q&&q.sub?q.sub(state):'')+objec
 function objectiveHint(){try{let t=null;if(state.quest===0){const m=npcs.find(n=>n.id==='mira');if(m)t=m;}else{let bd=1e12;for(const c of state.crystals)if(!c.taken){const d=Math.hypot(c.x-state.px,c.y-state.py);if(d<bd){bd=d;t=c;}}}if(!t)return '';const d=Math.round(Math.hypot(t.x-state.px,t.y-state.py)/TILE);return '  ·  ✦ '+(d*4)+' m';}catch(e){return '';}}
 /* ---------- weather & time ---------- */
 let weather='clear',weatherTimer=40,rainDrops=[],clouds=[];
-for(let i=0;i<12;i++)clouds.push({x:Math.random()*3000,y:Math.random()*2000,s:0.6+Math.random()*1.6,v:4+Math.random()*9});
+/* Fixed cloud-shadow field: the same dappled shade every load, so the
+   opening composition (and its screenshot) is reproducible. */
+for(let i=0;i<12;i++)clouds.push({x:(i*613+240)%3000,y:(i*397+160)%2000,s:0.7+((i*37)%10)/7,v:4+(i*29)%9});
 for(let i=0;i<180;i++)rainDrops.push({x:Math.random(),y:Math.random(),v:0.7+Math.random()*0.6});
 function daylight(){
 const t=state.dayTime;return Math.max(0,Math.min(1,Math.sin((t-0.25)*Math.PI*2)*1.6+0.25));}

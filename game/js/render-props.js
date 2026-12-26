@@ -7,8 +7,10 @@ const rr=r*(0.76+hash2(Math.floor(seed*10)+i,3,121)*0.44);
 const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr*0.86;if(i===0)ctx.moveTo(px,py);else{
 const pa=(i-0.5)/n*TAU;ctx.quadraticCurveTo(x+Math.cos(pa)*r*1.06,y+Math.sin(pa)*r*0.92,px,py);}}ctx.closePath();}
 function drawTree(x,y,s,variant,seed){
-const stage=restorationStage();ctx.fillStyle='rgba(18,38,28,.20)';ctx.beginPath();ctx.ellipse(x+20*s,y+7*s,30*s,9*s,0.32,0,TAU);ctx.fill();
-ellipse(x,y+3*s,17*s,5.6*s,'rgba(18,38,28,.24)');ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+const stage=restorationStage();
+ctx.fillStyle='rgba(16,36,38,.16)';ctx.beginPath();ctx.ellipse(x+46*s,y+17*s,52*s,10.5*s,0.30,0,TAU);ctx.fill();
+ctx.fillStyle='rgba(14,34,30,.24)';ctx.beginPath();ctx.ellipse(x+27*s,y+10*s,36*s,9*s,0.30,0,TAU);ctx.fill();
+ellipse(x+5*s,y+4*s,18*s,5.8*s,'rgba(10,28,26,.34)');ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 const sway=Math.sin(elapsed*1.3+seed*9)*1.6;if(variant==='withered'){
 ctx.strokeStyle='#6d6259';ctx.lineCap='round';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(0,2);ctx.quadraticCurveTo(3,-24,-2,-42);ctx.stroke();
 ctx.lineWidth=3.6;for(const[dx,dy]of[[-26,-58],[-12,-70],[8,-74],[24,-56],[16,-44]]){
@@ -23,7 +25,13 @@ const wdt=54-t*31,baseY=-15-i*17,peakY=baseY-27;
 const cols=variant==='snowpine'?['#2e6b57','#35795f','#3f8a6a','#4a9a76']:['#1f6b3a','#27824a','#2f9e57','#3cb464'];ctx.fillStyle=cols[i];
 ctx.beginPath();ctx.moveTo(sway*t,peakY);ctx.quadraticCurveTo(wdt*0.34,peakY+12,wdt/2,baseY);for(let k=0;k<4;k++){
 const sx=wdt/2-(k+0.5)*wdt/4;ctx.quadraticCurveTo(sx,baseY+8.6,sx-wdt/8,baseY);}ctx.quadraticCurveTo(-wdt*0.34,peakY+12,sway*t,peakY);ctx.fill();
-ctx.fillStyle='rgba(255,255,220,.16)';ctx.beginPath();ctx.ellipse(-wdt*0.2,peakY+13,wdt*0.2,5,-0.5,0,TAU);ctx.fill();if(variant==='snowpine'){
+ctx.fillStyle='rgba(255,255,220,.16)';ctx.beginPath();ctx.ellipse(-wdt*0.2,peakY+13,wdt*0.2,5,-0.5,0,TAU);ctx.fill();
+ctx.fillStyle='rgba(10,40,44,.22)';ctx.beginPath();
+ctx.moveTo(sway*t,peakY);ctx.quadraticCurveTo(wdt*0.34,peakY+12,wdt/2,baseY);
+ctx.quadraticCurveTo(wdt*0.18,baseY-3,sway*t,peakY);ctx.fill();
+ctx.strokeStyle='rgba(255,236,180,.45)';ctx.lineWidth=2;ctx.beginPath();
+ctx.moveTo(sway*t,peakY+1);ctx.quadraticCurveTo(-wdt*0.30,peakY+11,-wdt/2+3,baseY-2);ctx.stroke();
+if(variant==='snowpine'){
 ctx.fillStyle='rgba(244,250,255,.92)';ctx.beginPath();ctx.ellipse(-wdt*0.14+sway*t,peakY+9,wdt*0.30,4.6,-0.22,0,TAU);ctx.fill();
 ctx.beginPath();ctx.ellipse(wdt*0.2,baseY-3,wdt*0.2,3.6,0.18,0,TAU);ctx.fill();}}ctx.restore();return;}if(variant==='palm'){
 ctx.strokeStyle='#8a6a44';ctx.lineWidth=6.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,2);ctx.quadraticCurveTo(7,-26,15,-50);ctx.stroke();
@@ -51,6 +59,12 @@ const cy=-56*big,r=30*big,lean=(seed-0.5)*16;
 ctx.fillStyle=pal[0];canopyPath(lean+sway*0.4,cy+7,r,seed);ctx.fill();
 ctx.strokeStyle='rgba(24,64,34,.35)';ctx.lineWidth=2.2;ctx.stroke();ctx.fillStyle=pal[1];canopyPath(lean-6+sway*0.6,cy,r*0.88,seed+2);ctx.fill();
 ctx.fillStyle=pal[2];canopyPath(lean+7+sway*0.8,cy-7,r*0.74,seed+4);ctx.fill();ctx.fillStyle=pal[3];canopyPath(lean-8+sway,cy-15,r*0.5,seed+6,6);ctx.fill();
+/* Sun from the north-west: cool shade pools on the south-east of the canopy,
+   a warm rim catches the north-west edge. */
+ctx.fillStyle='rgba(18,52,54,.20)';ctx.beginPath();
+ctx.ellipse(lean+r*0.34,cy+r*0.30,r*0.62,r*0.42,0.5,0,TAU);ctx.fill();
+ctx.strokeStyle='rgba(255,232,170,.55)';ctx.lineWidth=3;ctx.lineCap='round';
+ctx.beginPath();ctx.arc(lean-4,cy-6,r*0.86,Math.PI*0.95,Math.PI*1.55);ctx.stroke();
 for(let i=0;i<9;i++){
 const a=hash2(i,Math.floor(seed*7),141)*TAU,rr=r*(0.35+hash2(i,4,143)*0.55);
 const lx=Math.cos(a)*rr+sway*0.7,ly=cy-4+Math.sin(a)*rr*0.8;
@@ -68,7 +82,8 @@ ctx.fillStyle=cols[1];canopyPath(-5,-13,12.4,seed+2,6);ctx.fill();ctx.fillStyle=
 if(snowy){ctx.beginPath();ctx.ellipse(-4,-20,11,4.6,-0.2,0,TAU);ctx.fill();}else for(let i=0;i<5;i++){
 ctx.beginPath();ctx.arc(-10+hash2(i,3,151)*20,-16+hash2(i,6,153)*12,2.2,0,TAU);ctx.fill();}ctx.restore();}
 function drawRock(x,y,s,snowy,seed){
-ctx.fillStyle='rgba(20,36,44,.20)';ctx.beginPath();ctx.ellipse(x+13*s,y+5*s,21*s,7*s,0.3,0,TAU);ctx.fill();
+ctx.fillStyle='rgba(16,34,42,.15)';ctx.beginPath();ctx.ellipse(x+30*s,y+11*s,34*s,8*s,0.3,0,TAU);ctx.fill();
+ctx.fillStyle='rgba(12,30,34,.28)';ctx.beginPath();ctx.ellipse(x+15*s,y+6*s,22*s,6.6*s,0.3,0,TAU);ctx.fill();
 ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 const jag=0.8+seed*0.45;ctx.fillStyle=snowy?'#aebdd2':'#7e8198';ctx.beginPath();ctx.moveTo(-20,2);ctx.lineTo(-13,-15*jag);ctx.lineTo(-2,-25*jag);
 ctx.lineTo(11,-18*jag);ctx.lineTo(20,-6);ctx.lineTo(19,2);ctx.closePath();ctx.fill();ctx.fillStyle=snowy?'#d7e4f2':'#979bb2';
