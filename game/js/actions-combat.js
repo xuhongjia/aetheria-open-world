@@ -26,7 +26,7 @@ for(const b of state.berries)if(!b.taken){const d=Math.hypot(b.x-state.px,b.y-st
 return best;}
 function interact(){
 const it=nearestInteractable();if(!it)return;if(it.kind==='npc'){
-state.talkedTo[it.obj.id]=true;sfx.talk();showDialog(it.obj.icon+' '+it.obj.name,it.obj.line,it.obj.id);
+state.talkedTo[it.obj.id]=true;sfx.talk();const line=(it.obj.id==='june'&&state.quest===3)?'Slimes have taken the mill road, dear — defeat 5 and Dawnvale breathes again!':it.obj.line;showDialog(it.obj.icon+' '+it.obj.name,line,it.obj.id);
 burst(it.obj.x,it.obj.y-30,10,'#ffd76e',60,0.8,3,-40);}else if(it.kind==='crystal'){
 it.obj.taken=true;state.crystalCount++;sfx.pickup();shake=Math.max(shake,4);
 floater(it.obj.x,it.obj.y-46,'💎 '+state.crystalCount+' / 12','#aef');
@@ -48,7 +48,7 @@ burst(state.px+state.facing*52,state.py-14,7,'#cfeeff',150,0.35,2.6,-20);
 for(const s of slimes){
 if(s.dead)continue;
 const d=Math.hypot(s.x-state.px,s.y-state.py);if(d<(s.guardian?150:96)){
-s.hp--;s.flash=0.18;sfx.hit();shake=Math.max(shake,s.guardian?8:5);floater(s.x,s.y-(s.guardian?120:44),'-1','#ffe9a8');
+s.hp-=2;s.flash=0.18;sfx.hit();shake=Math.max(shake,s.guardian?8:5);floater(s.x,s.y-(s.guardian?150:48),'-2','#ffd76e');
 const a=Math.atan2(s.y-state.py,s.x-state.px);s.vx+=Math.cos(a)*320;s.vy+=Math.sin(a)*320;burst(s.x,s.y,14,'#7ee787',130,0.6,4,160);if(s.hp<=0){
 s.dead=true;s.respawn=30;state.slimesKilled++;burst(s.x,s.y,36,'#7ee787',190,0.9,5,200);floater(s.x,s.y-40,'Slime defeated!','#b6ffb6');
 if(state.slimesKilled===1)achievement('slime1','First Victory — defeat a slime');

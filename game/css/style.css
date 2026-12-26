@@ -7,3 +7,5 @@
 #rbPips{font-size:22px;letter-spacing:.42em;color:#ffd76e;margin-top:6px;}
 body.preview #questBox{display:none !important;}
 @media (max-width:760px){#restoreBanner{top:6%;padding:12px 20px 10px;}.rbTop{font-size:10px;letter-spacing:.2em;}}
+
+#dialog{bottom:24px;width:min(540px,94vw);}#dialogPortrait{width:96px;height:96px;}body.boss #questBox{display:none !important;}

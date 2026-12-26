@@ -38,20 +38,34 @@ window.addEventListener('beforeunload',()=>{if(state&&mode!=='menu')saveGame(tru
 refreshContinue();
 /* Title: hero + awakened tower + restoration wave over the sleeping vale. */
 state=newState();state.crystalCount=3;state.restoration=1;spawnEntities();
+state.px=109.7*TILE;state.py=111.9*TILE;state.facing=1;
 document.body.classList.add('preview');document.getElementById('hud').classList.remove('hidden');updateQuestUI();
 camX=state.px-W*.46;camY=state.py-H*.43;
-/* Screenshot staging (?shot=village|boss|restore): frozen, composed frames of the real game. */
+/* Screenshot staging (?shot=atlas|village|boss|restore): frozen, composed frames of the real game. */
 const shot=new URLSearchParams(location.search).get('shot');
 if(shot&&shot!=='cover'){startGame('curated');elapsed=2.2;state.dayTime=0.40;
 document.getElementById('guide').classList.add('hide');
-if(shot==='village'){state.px=128.2*TILE;state.py=105.2*TILE;state.facing=1;
-camX=129*TILE-W/2;camY=101.8*TILE-H/2;
-showDialog('🍞 Baker June','The mill turns again, the lanterns are lit — Dawnvale is awake, dear!','june');
+if(shot==='village'){state.crystalCount=6;state.restoration=2;state.quest=3;state.slimesKilled=2;state.berryCount=3;
+state.talkedTo.mira=true;state.dayTime=0.715;clearTerrainCache();mmCacheSeed=-1;updateQuestUI();updateHUD();
+state.px=129.1*TILE;state.py=104.7*TILE;state.facing=-1;
+camX=128.7*TILE-W/2;camY=100.9*TILE-H/2;
+showDialog('🍞 Baker June','Slimes have taken the mill road, dear — defeat 5 and Dawnvale breathes again!','june');
 clearTimeout(dialogTimer);}
-else if(shot==='boss'){state.crystalCount=9;state.restoration=3;clearTerrainCache();mmCacheSeed=-1;
-state.px=84.4*TILE;state.py=182.4*TILE;state.facing=1;
-const g=slimes.find(s=>s.guardian);if(g)g.hp=9;
-camX=86.2*TILE-W/2;camY=179.4*TILE-H/2;}
+else if(shot==='atlas'){state.crystalCount=9;state.restoration=3;state.quest=5;state.slimesKilled=8;state.berryCount=5;
+state.talkedTo.mira=true;state.dayTime=0.42;clearTerrainCache();mmCacheSeed=-1;updateQuestUI();updateHUD();
+state.px=116.2*TILE;state.py=126.8*TILE;state.facing=1;
+waypoint={x:PLACES.frostspire.tx*TILE,y:PLACES.frostspire.ty*TILE};
+camX=117*TILE-W/2;camY=121.6*TILE-H/2;toggleWorldAtlas(true);}
+else if(shot==='boss'){state.crystalCount=9;state.restoration=3;state.quest=5;state.slimesKilled=8;state.berryCount=5;
+state.talkedTo.mira=true;state.hp=64;clearTerrainCache();mmCacheSeed=-1;updateQuestUI();updateHUD();
+state.px=84.7*TILE;state.py=182.3*TILE;state.facing=1;swingT=0.11;
+const g=slimes.find(s=>s.guardian);
+if(g){g.hp=6;g.flash=0;g.t=0.4;
+rings.push({x:g.x,y:g.y+24,r:158,life:0.8,maxLife:0.8,color:'255,90,80'});
+burst(g.x-40,g.y-60,26,'#ffd76e',240,0.9,4.4,60);burst(g.x-30,g.y-40,18,'#aef4ff',200,0.8,4,120);
+floaters.push({x:g.x-16,y:g.y-130,text:'-2',color:'#ffd76e',life:1.3});}
+document.body.classList.add('boss');
+camX=85.9*TILE-W/2;camY=177.7*TILE-H/2;}
 else if(shot==='restore'){state.crystalCount=9;state.restoration=3;clearTerrainCache();mmCacheSeed=-1;
 state.px=118*TILE;state.py=124.6*TILE;state.facing=1;
 restoreFx={x:state.px+120,y:state.py-90,t:1.6,stage:3,waved:true,answered:true};
@@ -62,5 +76,5 @@ let last=performance.now();
 function frame(now){
 requestAnimationFrame(frame);
 let dt=Math.min(0.05,(now-last)/1000);last=now;if(mode==='play')update(dt);else if(mode==='menu'){
-elapsed+=dt;state.dayTime=.42;weather='clear';camX=state.px-W*.46+Math.sin(elapsed*.24)*7;camY=state.py-H*.43+Math.sin(elapsed*.31)*4;
+elapsed+=dt;state.dayTime=.42;weather='clear';camX=state.px-W*.46+Math.sin(elapsed*.24)*5;camY=state.py-H*.43+Math.sin(elapsed*.31)*3;
 for(const a of animals)a.hop+=dt*7;}renderScene();}requestAnimationFrame(frame);

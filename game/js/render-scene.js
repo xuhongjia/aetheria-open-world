@@ -126,11 +126,11 @@ props.push({y:s.y,fn:()=>drawSlimeCreature(s)});props.push({y:state.py,fn:()=>{
 const pr=23+Math.sin(elapsed*3.2)*2.6;ctx.strokeStyle='rgba(255,215,110,.9)';ctx.lineWidth=2.8;
 ctx.beginPath();ctx.ellipse(state.px,state.py+22,pr,pr*0.36,0,0,TAU);ctx.stroke();ctx.strokeStyle='rgba(255,215,110,.30)';ctx.lineWidth=5.4;
 ctx.beginPath();ctx.ellipse(state.px,state.py+22,pr+5.4,(pr+5.4)*0.36,0,0,TAU);ctx.stroke();ctx.save();
-ctx.translate(state.px,state.py+22);ctx.scale(1.52,1.52);ctx.translate(-state.px,-(state.py+22));
+ctx.translate(state.px,state.py+22);ctx.scale(1.68,1.68);ctx.translate(-state.px,-(state.py+22));
 drawHeroCharacter(state.px,state.py,state.facing,state.hop,state.hurtCd>0.55);ctx.restore();}});props.sort((a,b)=>a.y-b.y);
 for(const p of props)p.fn();
-if(mode==='menu'){const tr=448+Math.sin(elapsed*0.7)*38;
-drawRestoreVeil(state.px,state.py-10,tr,0.92);
+if(mode==='menu'){const tr=560+Math.sin(elapsed*0.7)*38;
+drawRestoreVeil(state.px,state.py-10,tr,0.62);
 drawDawnSigil(state.px,state.py+24,104,elapsed*0.5,0.95);}
 if(restoreFx){const f=restoreFx;
 if(f.stage&&f.waved&&restorationWaves.length)
@@ -154,11 +154,16 @@ const a=i*TAU/26+frac*1.4;
 const px=w.x+Math.cos(a)*w.r,py=w.y+Math.sin(a)*w.r*0.94;ctx.fillStyle=i%3?'rgba(255,236,170,.95)':'rgba(255,183,213,.95)';
 ctx.beginPath();ctx.ellipse(px,py,5.4,3.2,a,0,TAU);ctx.fill();}ctx.restore();}for(const p of particles){
 ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill();}ctx.globalAlpha=1;
-for(const r of rings){
-ctx.strokeStyle='rgba('+r.color+','+(0.75*r.life/r.maxLife)+')';ctx.lineWidth=3.4;
-ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.62,0,0,TAU);ctx.stroke();}ctx.font='800 16.5px system-ui,sans-serif';ctx.textAlign='center';
-for(const f of floaters){
-ctx.globalAlpha=Math.min(1,f.life);ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillText(f.text,f.x+1.6,f.y+1.6);
+for(const r of rings){const rf=r.life/r.maxLife;
+ctx.fillStyle='rgba('+r.color+','+(0.13*rf)+')';ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.62,0,0,TAU);ctx.fill();
+ctx.strokeStyle='rgba('+r.color+','+(0.95*rf)+')';ctx.lineWidth=6;
+ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*0.62,0,0,TAU);ctx.stroke();
+ctx.strokeStyle='rgba(255,255,255,'+(0.55*rf)+')';ctx.lineWidth=2;
+ctx.beginPath();ctx.ellipse(r.x,r.y,Math.max(1,r.r-6),Math.max(1,(r.r-6)*0.62),0,0,TAU);ctx.stroke();}
+ctx.textAlign='center';
+for(const f of floaters){const big=/^-\d/.test(f.text);
+ctx.font=big?'900 34px system-ui,sans-serif':'800 16.5px system-ui,sans-serif';
+ctx.globalAlpha=Math.min(1,f.life);ctx.lineWidth=5;ctx.strokeStyle='rgba(40,16,0,0.75)';ctx.strokeText(f.text,f.x,f.y);
 ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}ctx.globalAlpha=1;ctx.restore();drawAtmosphere(dl);
 {const g=slimes.find(s=>s.guardian);
 if(g&&!g.dead&&mode!=='menu'&&Math.hypot(g.x-state.px,g.y-state.py)<640){

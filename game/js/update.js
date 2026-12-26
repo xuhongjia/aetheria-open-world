@@ -76,7 +76,7 @@ const targetX=state.px-W/2,targetY=state.py-H/2;camX+=(targetX-camX)*Math.min(1,
 camX=Math.max(-140,Math.min(WORLD-W+140,camX));camY=Math.max(-140,Math.min(WORLD-H+140,camY));updateHUD();}
 let hudTick=0;
 function updateHUD(){
-if((hudTick++&3)!==0)return;document.getElementById('hpFill').style.width=Math.max(0,state.hp)+'%';
+if((hudTick++&3)!==0)return;{const g=slimes.find(s=>s.guardian);document.body.classList.toggle('boss',!!(g&&!g.dead&&Math.hypot(g.x-state.px,g.y-state.py)<640));}document.getElementById('hpFill').style.width=Math.max(0,state.hp)+'%';
 document.getElementById('stFill').style.width=Math.max(0,state.stamina)+'%';
 document.getElementById('crFill').style.width=(state.crystalCount/12*100)+'%';
 document.getElementById('collectLine').textContent='💎 '+state.crystalCount+' / 12  ·  🍓 '+state.berryCount+'  ·  ⚔ '+state.slimesKilled+'  ·  '+'◆'.repeat(restorationStage())+'◇'.repeat(4-restorationStage());

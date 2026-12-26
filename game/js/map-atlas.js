@@ -55,7 +55,7 @@ mmx.fillStyle=restorationStage()>=3?'#ffd76e':'#aef4ff';
 for(const c of state.crystals)if(!c.taken){
 const x=c.x/WORLD*S,y=c.y/WORLD*S,cs=restorationStage()>=3?4.2:2.8;
 mmx.save();mmx.translate(x,y);mmx.rotate(0.785);mmx.fillRect(-cs,-cs,cs*2,cs*2);mmx.restore();}
-if(waypoint){mmx.fillStyle='#ffd76e';mmx.font='15px serif';mmx.fillText('⚑',waypoint.x/WORLD*S,waypoint.y/WORLD*S);}if(state.quest===0){
+if(waypoint){mmx.strokeStyle='rgba(216,79,61,.95)';mmx.lineWidth=2.4;mmx.setLineDash([4,4]);mmx.beginPath();mmx.moveTo(state.px/WORLD*S,state.py/WORLD*S);mmx.lineTo(waypoint.x/WORLD*S,waypoint.y/WORLD*S);mmx.stroke();mmx.setLineDash([]);mmx.fillStyle='#ff6b5e';mmx.font='16px serif';mmx.fillText('⚑',waypoint.x/WORLD*S,waypoint.y/WORLD*S);}if(state.quest===0){
 const mira=npcs.find(n=>n.id==='mira');if(mira){mmx.fillStyle='#ffd76e';mmx.font='14px serif';mmx.fillText('✦',mira.x/WORLD*S,mira.y/WORLD*S+1);}}
 const pxm=state.px/WORLD*S,pym=state.py/WORLD*S;mmx.save();mmx.translate(pxm,pym);
 mmx.strokeStyle='rgba(255,255,255,'+(0.55+0.4*Math.sin(elapsed*4))+')';mmx.lineWidth=1.8;mmx.beginPath();mmx.arc(0,0,8,0,TAU);mmx.stroke();
@@ -93,10 +93,10 @@ const mx=tx=>14+tx/WORLD_TILES*(S-28);
 const my=ty=>52+ty/WORLD_TILES*(mapH-40);g.textAlign='center';g.textBaseline='middle';
 const regions=[
 ['SUNSCAR DESERT',132,46,'#8a5f28'],['EMERALD WILDS',58,112,'#1f5c2e'],
-['DAWNVALE',110,100.5,'#5c4a1e'],['THE HIGHLANDS',166,142,'#4a4e66'],
-['GOLDEN COAST',44,156,'#8a6a30'],['FROSTSPIRE REACH',96,192,'#3d5a7d']
+['DAWNVALE',103,92,'#5c4a1e'],['THE HIGHLANDS',166,142,'#4a4e66'],
+['GOLDEN COAST',44,156,'#8a6a30'],['FROSTSPIRE REACH',98,202,'#3d5a7d']
 ];for(const[label,tx,ty,col]of regions){
-g.font='900 15px Georgia,serif';g.fillStyle='rgba(255,248,230,.9)';
+g.font='900 17px Georgia,serif';g.fillStyle='rgba(255,248,230,.9)';
 g.fillText(label,mx(tx)+1.4,my(ty)+1.4);g.fillText(label,mx(tx)-1.4,my(ty)-1.4);
 g.fillStyle=col;g.fillText(label,mx(tx),my(ty));}
 {const restoredAt=[PLACES.tower,PLACES.village,PLACES.shrine,PLACES.frostspire];
@@ -104,17 +104,33 @@ g.strokeStyle='rgba(255,190,60,.95)';g.lineWidth=2.6;g.setLineDash([7,5]);
 for(let i=0;i<restorationStage();i++){const p=restoredAt[i];
 g.beginPath();g.ellipse(mx(p.tx),my(p.ty),(S-28)*0.105,(mapH-40)*0.105,0,0,TAU);g.stroke();}
 g.setLineDash([]);}g.font='800 11.5px system-ui';
-const labelOff={'Dawnwatch Tower':[-52,14],'Dawnvale Village':[74,-27],'Sunwind Mill':[54,13],
-'Sakura Shrine':[6,14],'Mistfall':[-34,-22],'Frostspire Sanctuary':[0,14]};for(const[p,icon]of LANDMARK_ICONS){
-const x=mx(p.tx),y=my(p.ty);const[lox,loy]=labelOff[p.name]||[0,14];g.fillStyle='rgba(8,18,40,.88)';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();
-g.strokeStyle='#ffd76e';g.lineWidth=1.6;g.stroke();g.fillStyle='#ffe9a8';g.font='12px serif';g.fillText(icon,x,y+0.5);g.font='800 11.5px system-ui';
-const tw=g.measureText(p.name).width+12;g.fillStyle='rgba(8,18,40,.78)';g.beginPath();g.roundRect(x+lox-tw/2,y+loy,tw,17,8);g.fill();
-g.fillStyle='#fff0bd';g.fillText(p.name,x+lox,y+loy+9);}g.fillStyle='#aef4ff';for(const c of state.crystals)if(!c.taken){
-const x=mx(c.x/TILE),y=my(c.y/TILE);g.save();g.translate(x,y);g.rotate(0.785);g.fillRect(-3.4,-3.4,6.8,6.8);g.restore();}
-const px=mx(state.px/TILE),py=my(state.py/TILE);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(px,py,11,0,TAU);g.stroke();
-g.fillStyle='#fff';g.beginPath();g.moveTo(px,py-9);g.lineTo(px+6,py+7);g.lineTo(px,py+3.4);g.lineTo(px-6,py+7);g.closePath();g.fill();
-g.strokeStyle='#b8862e';g.lineWidth=1.6;g.stroke();
-if(waypoint){g.fillStyle='#d84f3d';g.font='22px serif';g.fillText('⚑',mx(waypoint.x/TILE),my(waypoint.y/TILE));}
+const labelOff={'Dawnwatch Tower':[-56,16],'Dawnvale Village':[-34,-40],'Sunwind Mill':[56,15],
+'Sakura Shrine':[54,17],'Mistfall':[-38,-24],'Frostspire Sanctuary':[0,15]};for(const[p,icon]of LANDMARK_ICONS){
+const x=mx(p.tx),y=my(p.ty);const[lox,loy]=labelOff[p.name]||[0,14];g.fillStyle='rgba(8,18,40,.92)';g.beginPath();g.arc(x,y,13,0,TAU);g.fill();
+g.strokeStyle='#ffd76e';g.lineWidth=2.2;g.stroke();g.fillStyle='#ffe9a8';g.font='15px serif';g.fillText(icon,x,y+0.5);g.font='800 12.5px system-ui';
+const tw=g.measureText(p.name).width+14;g.fillStyle='rgba(8,18,40,.85)';g.beginPath();g.roundRect(x+lox-tw/2,y+loy,tw,20,9);g.fill();
+g.fillStyle='#fff0bd';g.fillText(p.name,x+lox,y+loy+10.5);}g.fillStyle='#57c8ff';for(const c of state.crystals)if(!c.taken){
+const x=mx(c.x/TILE),y=my(c.y/TILE);g.save();g.translate(x,y);g.rotate(0.785);g.fillRect(-4.6,-4.6,9.2,9.2);
+g.strokeStyle='rgba(8,18,40,.8)';g.lineWidth=1.4;g.strokeRect(-4.6,-4.6,9.2,9.2);g.restore();}
+const px=mx(state.px/TILE),py=my(state.py/TILE);
+if(waypoint){const wx=mx(waypoint.x/TILE),wy=my(waypoint.y/TILE);
+g.lineCap='round';g.strokeStyle='rgba(255,248,230,.95)';g.lineWidth=7;g.setLineDash([2,11]);
+g.beginPath();g.moveTo(px,py);g.lineTo(wx,wy);g.stroke();
+g.strokeStyle='#d84f3d';g.lineWidth=4.6;g.beginPath();g.moveTo(px,py);g.lineTo(wx,wy);g.stroke();g.setLineDash([]);
+const distM=Math.round(Math.hypot(waypoint.x-state.px,waypoint.y-state.py)/TILE*4);
+let dest='Waypoint',bd=1e12;for(const[p]of LANDMARK_ICONS){const d=Math.hypot(p.tx*TILE-waypoint.x,p.ty*TILE-waypoint.y);if(d<bd){bd=d;dest=p.name;}}
+g.font='900 30px serif';g.fillStyle='#d84f3d';g.strokeStyle='rgba(255,248,230,.95)';g.lineWidth=4;
+g.strokeText('⚑',wx,wy-8);g.fillText('⚑',wx,wy-8);
+const lab='⚑ '+dest+' · '+distM+' m';g.font='800 13.5px system-ui';const lw=g.measureText(lab).width+18;
+const lx=Math.max(14+lw/2,Math.min(S-14-lw/2,wx));
+g.fillStyle='rgba(122,26,18,.92)';g.beginPath();g.roundRect(lx-lw/2,wy-42,lw,23,11);g.fill();
+g.strokeStyle='#ffd76e';g.lineWidth=1.6;g.stroke();g.fillStyle='#fff3d6';g.fillText(lab,lx,wy-30);}
+g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=2.6;g.beginPath();g.arc(px,py,14,0,TAU);g.stroke();
+g.fillStyle='#fff';g.beginPath();g.moveTo(px,py-12);g.lineTo(px+8,py+9);g.lineTo(px,py+4.4);g.lineTo(px-8,py+9);g.closePath();g.fill();
+g.strokeStyle='#b8862e';g.lineWidth=2;g.stroke();
+g.font='900 11px system-ui';const yw=g.measureText('YOU').width+12;
+g.fillStyle='rgba(8,18,40,.9)';g.beginPath();g.roundRect(px-yw/2,py+16,yw,17,8);g.fill();
+g.fillStyle='#ffe9a8';g.fillText('YOU',px,py+25);
 g.restore();g.strokeStyle='rgba(122,84,32,.9)';g.lineWidth=3;
 g.beginPath();g.roundRect(14,52,S-28,mapH-40,14);g.stroke();
 g.strokeStyle='rgba(255,215,110,.85)';g.lineWidth=1.4;
