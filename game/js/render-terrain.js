@@ -12,6 +12,7 @@ ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();}
 function groundShadow(x,y,rx,ry,alpha){
 ellipse(x+rx*0.35,y+ry*0.5,rx,ry,'rgba(18,34,26,'+(alpha||0.22)+')');}
 function nameplate(x,y,text,icon){
+if(document.body.classList.contains('boss'))return;
 if(mode!=='menu'&&Math.hypot(x-state.px,y-state.py)>560)return;
 ctx.save();ctx.font='800 13.5px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
 const label=(icon?icon+' ':'')+text;

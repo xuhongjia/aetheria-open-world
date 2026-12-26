@@ -37,8 +37,8 @@ const nearLand=!isWater(biomeAt(tx+1,ty))||!isWater(biomeAt(tx-1,ty))||
 props.push({y:py2,fn:()=>drawBakedProp('reeds',px2,py2,0.9+seed*0.5,seed,(sc,sd)=>drawReeds(0,0,sc,sd))});continue;}
 if(nearRoads(px2,py2)||nearStructure(px2,py2,14)||inFarmRect(px2,py2))continue;if(Math.hypot(px2-PLACES.village.tx*TILE,py2-102.1*TILE)<118)continue;
 if(Math.hypot(px2-PLACES.shrine.tx*TILE,py2-PLACES.shrine.ty*TILE)<128)continue;
-if(Math.hypot(px2-PLACES.frostspire.tx*TILE,py2-PLACES.frostspire.ty*TILE)<196)continue;
-if(Math.hypot(px2-87.6*TILE,py2-179.6*TILE)<168)continue;
+if(Math.hypot(px2-PLACES.frostspire.tx*TILE,py2-PLACES.frostspire.ty*TILE)<244)continue;
+if(Math.hypot(px2-87.6*TILE,py2-179.6*TILE)<236)continue;
 if(Math.hypot(px2-PLACES.tower.tx*TILE,py2-PLACES.tower.ty*TILE)<104)continue;if(Math.hypot(px2-80.8*TILE,py2-183*TILE)<92)continue;
 const nearWater=isWater(biomeAt(tx+1,ty))||isWater(biomeAt(tx-1,ty))||
 isWater(biomeAt(tx,ty+1))||isWater(biomeAt(tx,ty-1));

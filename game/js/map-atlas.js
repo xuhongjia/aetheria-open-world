@@ -114,18 +114,18 @@ const x=mx(c.x/TILE),y=my(c.y/TILE);g.save();g.translate(x,y);g.rotate(0.785);g.
 g.strokeStyle='rgba(8,18,40,.8)';g.lineWidth=1.4;g.strokeRect(-4.6,-4.6,9.2,9.2);g.restore();}
 const px=mx(state.px/TILE),py=my(state.py/TILE);
 if(waypoint){const wx=mx(waypoint.x/TILE),wy=my(waypoint.y/TILE);
-g.lineCap='round';g.strokeStyle='rgba(255,248,230,.95)';g.lineWidth=7;g.setLineDash([2,11]);
+g.lineCap='round';g.strokeStyle='rgba(255,248,230,.95)';g.lineWidth=10;g.setLineDash([2,12]);
 g.beginPath();g.moveTo(px,py);g.lineTo(wx,wy);g.stroke();
-g.strokeStyle='#d84f3d';g.lineWidth=4.6;g.beginPath();g.moveTo(px,py);g.lineTo(wx,wy);g.stroke();g.setLineDash([]);
+g.strokeStyle='#d84f3d';g.lineWidth=7;g.beginPath();g.moveTo(px,py);g.lineTo(wx,wy);g.stroke();g.setLineDash([]);
 const distM=Math.round(Math.hypot(waypoint.x-state.px,waypoint.y-state.py)/TILE*4);
 let dest='Waypoint',bd=1e12;for(const[p]of LANDMARK_ICONS){const d=Math.hypot(p.tx*TILE-waypoint.x,p.ty*TILE-waypoint.y);if(d<bd){bd=d;dest=p.name;}}
-g.font='900 30px serif';g.fillStyle='#d84f3d';g.strokeStyle='rgba(255,248,230,.95)';g.lineWidth=4;
+g.font='900 38px serif';g.fillStyle='#d84f3d';g.strokeStyle='rgba(255,248,230,.95)';g.lineWidth=4;
 g.strokeText('⚑',wx,wy-8);g.fillText('⚑',wx,wy-8);
 const lab='⚑ '+dest+' · '+distM+' m';g.font='800 13.5px system-ui';const lw=g.measureText(lab).width+18;
 const lx=Math.max(14+lw/2,Math.min(S-14-lw/2,wx));
 g.fillStyle='rgba(122,26,18,.92)';g.beginPath();g.roundRect(lx-lw/2,wy-42,lw,23,11);g.fill();
 g.strokeStyle='#ffd76e';g.lineWidth=1.6;g.stroke();g.fillStyle='#fff3d6';g.fillText(lab,lx,wy-30);}
-g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=2.6;g.beginPath();g.arc(px,py,14,0,TAU);g.stroke();
+g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=3;g.beginPath();g.arc(px,py,17,0,TAU);g.stroke();
 g.fillStyle='#fff';g.beginPath();g.moveTo(px,py-12);g.lineTo(px+8,py+9);g.lineTo(px,py+4.4);g.lineTo(px-8,py+9);g.closePath();g.fill();
 g.strokeStyle='#b8862e';g.lineWidth=2;g.stroke();
 g.font='900 11px system-ui';const yw=g.measureText('YOU').width+12;

@@ -40,7 +40,7 @@ refreshContinue();
 state=newState();state.crystalCount=3;state.restoration=1;spawnEntities();
 state.px=109.7*TILE;state.py=111.9*TILE;state.facing=1;
 document.body.classList.add('preview');document.getElementById('hud').classList.remove('hidden');updateQuestUI();
-camX=state.px-W*.46;camY=state.py-H*.43;
+camX=state.px-W*.46;camY=state.py-H*.52;
 /* Screenshot staging (?shot=atlas|village|boss|restore): frozen, composed frames of the real game. */
 const shot=new URLSearchParams(location.search).get('shot');
 if(shot&&shot!=='cover'){startGame('curated');elapsed=2.2;state.dayTime=0.40;
@@ -58,14 +58,14 @@ waypoint={x:PLACES.frostspire.tx*TILE,y:PLACES.frostspire.ty*TILE};
 camX=117*TILE-W/2;camY=121.6*TILE-H/2;toggleWorldAtlas(true);}
 else if(shot==='boss'){state.crystalCount=9;state.restoration=3;state.quest=5;state.slimesKilled=8;state.berryCount=5;
 state.talkedTo.mira=true;state.hp=64;clearTerrainCache();mmCacheSeed=-1;updateQuestUI();updateHUD();
-state.px=84.7*TILE;state.py=182.3*TILE;state.facing=1;swingT=0.11;
+state.px=84.7*TILE;state.py=181.1*TILE;state.facing=1;swingT=0.11;
 const g=slimes.find(s=>s.guardian);
-if(g){g.hp=6;g.flash=0;g.t=0.4;
+if(g){g.hp=6;g.flash=0;g.t=0.4;g.x=87.4*TILE;g.y=178.7*TILE;
 rings.push({x:g.x,y:g.y+24,r:158,life:0.8,maxLife:0.8,color:'255,90,80'});
 burst(g.x-40,g.y-60,26,'#ffd76e',240,0.9,4.4,60);burst(g.x-30,g.y-40,18,'#aef4ff',200,0.8,4,120);
 floaters.push({x:g.x-16,y:g.y-130,text:'-2',color:'#ffd76e',life:1.3});}
 document.body.classList.add('boss');
-camX=85.9*TILE-W/2;camY=177.7*TILE-H/2;}
+camX=85.9*TILE-W/2;camY=177.1*TILE-H/2;}
 else if(shot==='restore'){state.crystalCount=9;state.restoration=3;clearTerrainCache();mmCacheSeed=-1;
 state.px=118*TILE;state.py=124.6*TILE;state.facing=1;
 restoreFx={x:state.px+120,y:state.py-90,t:1.6,stage:3,waved:true,answered:true};
@@ -76,5 +76,5 @@ let last=performance.now();
 function frame(now){
 requestAnimationFrame(frame);
 let dt=Math.min(0.05,(now-last)/1000);last=now;if(mode==='play')update(dt);else if(mode==='menu'){
-elapsed+=dt;state.dayTime=.42;weather='clear';camX=state.px-W*.46+Math.sin(elapsed*.24)*5;camY=state.py-H*.43+Math.sin(elapsed*.31)*3;
+elapsed+=dt;state.dayTime=.42;weather='clear';camX=state.px-W*.46+Math.sin(elapsed*.24)*5;camY=state.py-H*.52+Math.sin(elapsed*.31)*3;
 for(const a of animals)a.hop+=dt*7;}renderScene();}requestAnimationFrame(frame);

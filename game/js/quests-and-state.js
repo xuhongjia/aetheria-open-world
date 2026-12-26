@@ -50,7 +50,7 @@ const QUESTS=[
 {title:'Explorer',text:'Visit 4 different biomes',sub:s=>Object.keys(s.biomesSeen).length+' / 4 biomes',check:s=>Object.keys(s.biomesSeen).length>=4},
 {title:'Slime Trouble',text:'Defeat 5 slimes with Space ⚔',sub:s=>s.slimesKilled+' / 5',check:s=>s.slimesKilled>=5},
 {title:'Wake the Shrine',text:'Recover 9 crystals — Sakura blooms, Spirit Sight 👁',sub:s=>s.crystalCount+' / 9',check:s=>s.crystalCount>=9},
-{title:'Light Restored',text:'Recover all 12 — Frostspire wakes, Dawn Sigil complete ◆',sub:s=>s.crystalCount+' / 12',check:s=>s.crystalCount>=12}];
+{title:'Restore the Light',text:'Recover the final crystals — wake Frostspire ◆',sub:s=>s.crystalCount+' / 12',check:s=>s.crystalCount>=12}];
 function saveGame(silent){
 try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));if(!silent)toast('Saved','💾 Progress saved');}catch(e){}refreshContinue();}
 function loadGame(){
