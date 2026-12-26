@@ -1,6 +1,4 @@
-/* AETHERIA — audio.js Synthesised WebAudio sound effects, no audio files. */
 "use strict";
-/* ---------- audio (synthesised, no files) ---------- */
 let AC=null,masterGain=null,ambientTimer=0;
 function initAudio(){
 if(AC){if(AC.state==='suspended')AC.resume();return;}try{

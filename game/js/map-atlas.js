@@ -1,12 +1,11 @@
-/* AETHERIA — map-atlas.js Minimap and full world atlas with roads, rivers and restored regions. */
 "use strict";
-/* ----- minimap & world atlas: roads, rivers, landmarks, restored regions ----- */
 let mmCache=null,mmCacheSeed=-1;
 const LANDMARK_ICONS=[
 [PLACES.tower,'♜'],[PLACES.village,'⌂'],[PLACES.windmill,'✿'],
 [PLACES.shrine,'⛩'],[PLACES.falls,'≋'],[PLACES.frostspire,'❄']
 ];
-function paintMapBase(g,S){
+let waypoint=null;
+function paintMapBase(g,S,atlas){
 const img=g.createImageData(S,S);
 const rgb=BIOME_RGB;for(let y=0;y<S;y++)for(let x=0;x<S;x++){
 const b=biomeAt(Math.floor(x/S*WORLD_TILES),Math.floor(y/S*WORLD_TILES));
@@ -24,20 +23,39 @@ mg.beginPath();mg.arc(p.tx/WORLD_TILES*S,p.ty/WORLD_TILES*S,S*0.21,0,TAU);mg.fil
 g.save();g.scale(S/WORLD,S/WORLD);g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(120,205,245,.95)';g.lineWidth=62;
 for(const path of RIVER_PATHS){
 g.beginPath();path.forEach(([tx,ty],i)=>i?g.lineTo(tx*TILE,ty*TILE):g.moveTo(tx*TILE,ty*TILE));g.stroke();}
-g.strokeStyle='rgba(90,64,32,.85)';g.lineWidth=96;g.stroke(getRoads());g.strokeStyle='#ffd76e';g.lineWidth=58;g.stroke(getRoads());g.restore();}
+g.strokeStyle='rgba(90,64,32,.85)';g.lineWidth=96;g.stroke(getRoads());g.strokeStyle='#ffd76e';g.lineWidth=58;g.stroke(getRoads());g.restore();
+if(atlas){const u=S/WORLD_TILES;g.save();
+for(let ty=2;ty<WORLD_TILES-2;ty+=2)for(let tx=2;tx<WORLD_TILES-2;tx+=2){
+const b=biomeAt(tx,ty),x=tx*u,y=ty*u,h=hash2(tx,ty,501);
+if(isWater(b)&&(!isWater(biomeAt(tx+2,ty))||!isWater(biomeAt(tx,ty+2)))){
+g.fillStyle='rgba(62,44,24,.75)';g.beginPath();g.arc(x,y,Math.max(1.4,u*0.85),0,TAU);g.fill();}
+else if((b===6||b===7)&&h>0.42){const s=u*(2.6+h*2);
+g.fillStyle=b===7?'rgba(240,248,255,.92)':'rgba(96,92,120,.88)';
+g.strokeStyle='rgba(62,44,24,.65)';g.lineWidth=1.1;g.beginPath();
+g.moveTo(x-s/2,y+s/2);g.lineTo(x,y-s/2);g.lineTo(x+s/2,y+s/2);g.closePath();g.fill();g.stroke();}
+else if(b===4&&h>0.55){g.fillStyle='rgba(28,92,44,.85)';
+g.beginPath();g.arc(x,y-u*0.8,u*1.5,0,TAU);g.fill();
+g.fillStyle='rgba(90,60,32,.9)';g.fillRect(x-0.8,y,1.6,u*1.5);}
+else if(b===5&&h>0.8){g.strokeStyle='rgba(150,105,55,.7)';g.lineWidth=1.3;
+g.beginPath();g.arc(x,y,u*1.7,3.4,5.9);g.stroke();}}
+g.fillStyle='rgba(246,226,180,.20)';g.fillRect(0,0,S,S);g.restore();}}
 function drawMinimap(){
 if(frameCount%4!==0&&mmCache)return;
 const S=mm.width;
 const key=SEED+'-'+restorationStage();if(!mmCache||mmCacheSeed!==key){
 mmCache=document.createElement('canvas');mmCache.width=mmCache.height=S;paintMapBase(mmCache.getContext('2d'),S);mmCacheSeed=key;}
-mmx.drawImage(mmCache,0,0);mmx.save();mmx.fillStyle='rgba(255,248,195,.15)';mmx.strokeStyle='rgba(15,25,50,.85)';mmx.lineWidth=3;
-mmx.fillRect(camX/WORLD*S,camY/WORLD*S,W/WORLD*S,H/WORLD*S);mmx.strokeRect(camX/WORLD*S,camY/WORLD*S,W/WORLD*S,H/WORLD*S);
-mmx.strokeStyle='#fff2b1';mmx.lineWidth=1.4;mmx.strokeRect(camX/WORLD*S,camY/WORLD*S,W/WORLD*S,H/WORLD*S);mmx.restore();
+mmx.drawImage(mmCache,0,0);mmx.strokeStyle='rgba(255,242,177,.9)';mmx.lineWidth=1.6;
+mmx.strokeRect(camX/WORLD*S,camY/WORLD*S,W/WORLD*S,H/WORLD*S);
 mmx.font='11px serif';mmx.textAlign='center';mmx.textBaseline='middle';for(const[p,icon]of LANDMARK_ICONS){
 const x=p.tx/WORLD_TILES*S,y=p.ty/WORLD_TILES*S;mmx.fillStyle='rgba(8,18,40,.85)';mmx.beginPath();mmx.arc(x,y,7,0,TAU);mmx.fill();
-mmx.strokeStyle='rgba(255,215,110,.9)';mmx.lineWidth=1.2;mmx.stroke();mmx.fillStyle='#ffe9a8';mmx.fillText(icon,x,y+0.5);}mmx.fillStyle='#aef4ff';
+mmx.strokeStyle='rgba(255,215,110,.9)';mmx.lineWidth=1.2;mmx.stroke();mmx.fillStyle='#ffe9a8';mmx.fillText(icon,x,y+0.5);}
+if(restorationStage()>=3){mmx.fillStyle='#ff7d9c';
+for(const b of state.berries)if(!b.taken){mmx.beginPath();mmx.arc(b.x/WORLD*S,b.y/WORLD*S,2.2,0,TAU);mmx.fill();}}
+mmx.fillStyle=restorationStage()>=3?'#ffd76e':'#aef4ff';
 for(const c of state.crystals)if(!c.taken){
-const x=c.x/WORLD*S,y=c.y/WORLD*S;mmx.save();mmx.translate(x,y);mmx.rotate(0.785);mmx.fillRect(-2.8,-2.8,5.6,5.6);mmx.restore();}if(state.quest===0){
+const x=c.x/WORLD*S,y=c.y/WORLD*S,cs=restorationStage()>=3?4.2:2.8;
+mmx.save();mmx.translate(x,y);mmx.rotate(0.785);mmx.fillRect(-cs,-cs,cs*2,cs*2);mmx.restore();}
+if(waypoint){mmx.fillStyle='#ffd76e';mmx.font='15px serif';mmx.fillText('⚑',waypoint.x/WORLD*S,waypoint.y/WORLD*S);}if(state.quest===0){
 const mira=npcs.find(n=>n.id==='mira');if(mira){mmx.fillStyle='#ffd76e';mmx.font='14px serif';mmx.fillText('✦',mira.x/WORLD*S,mira.y/WORLD*S+1);}}
 const pxm=state.px/WORLD*S,pym=state.py/WORLD*S;mmx.save();mmx.translate(pxm,pym);
 mmx.strokeStyle='rgba(255,255,255,'+(0.55+0.4*Math.sin(elapsed*4))+')';mmx.lineWidth=1.8;mmx.beginPath();mmx.arc(0,0,8,0,TAU);mmx.stroke();
@@ -46,7 +64,7 @@ mmx.beginPath();mmx.moveTo(0,-7);mmx.lineTo(4.6,5);mmx.lineTo(0,2.4);mmx.lineTo(
 mmx.strokeStyle='#b8862e';mmx.lineWidth=1.4;mmx.stroke();mmx.restore();
 mmx.fillStyle='rgba(255,255,255,.92)';mmx.font='800 10.5px system-ui';mmx.textAlign='left';mmx.fillText('N ↑',5,12);}
 function drawQuestArrow(){
-let target=null;if(state.quest===0){const m=npcs.find(n=>n.id==='mira');if(m)target=m;}else{
+let target=waypoint;if(!target&&state.quest===0){const m=npcs.find(n=>n.id==='mira');if(m)target=m;}else if(!target){
 let bd=1e12;for(const c of state.crystals)if(!c.taken){const d=Math.hypot(c.x-state.px,c.y-state.py);if(d<bd){bd=d;target=c;}}}if(!target)return;
 const sx=target.x-camX,sy=target.y-camY;if(sx>46&&sx<W-46&&sy>46&&sy<H-46)return;
 const cx=W/2,cy=H/2;
@@ -65,11 +83,11 @@ let atlasOpen=false;
 function drawWorldAtlas(){
 const cv=document.getElementById('atlasCanvas');if(!cv)return;
 const g=cv.getContext('2d'),S=cv.width,mapH=cv.height-118;g.clearRect(0,0,S,cv.height);
-const grad=g.createLinearGradient(0,0,0,cv.height);grad.addColorStop(0,'#16264a');grad.addColorStop(1,'#0b152e');
+const grad=g.createLinearGradient(0,0,0,cv.height);grad.addColorStop(0,'#f3e3bc');grad.addColorStop(0.6,'#ecd9ac');grad.addColorStop(1,'#dfc48e');
 g.fillStyle=grad;g.fillRect(0,0,S,cv.height);g.save();g.beginPath();g.roundRect(14,52,S-28,mapH-40,14);g.clip();
 const baseKey=SEED+'-'+restorationStage();if(!drawWorldAtlas.base||drawWorldAtlas.key!==baseKey){
-drawWorldAtlas.base=document.createElement('canvas');drawWorldAtlas.base.width=drawWorldAtlas.base.height=220;
-paintMapBase(drawWorldAtlas.base.getContext('2d'),220);drawWorldAtlas.key=baseKey;}
+drawWorldAtlas.base=document.createElement('canvas');drawWorldAtlas.base.width=drawWorldAtlas.base.height=440;
+paintMapBase(drawWorldAtlas.base.getContext('2d'),440,true);drawWorldAtlas.key=baseKey;}
 const base=drawWorldAtlas.base;g.imageSmoothingEnabled=true;g.drawImage(base,14,52,S-28,mapH-40);
 const mx=tx=>14+tx/WORLD_TILES*(S-28);
 const my=ty=>52+ty/WORLD_TILES*(mapH-40);g.textAlign='center';g.textBaseline='middle';
@@ -78,8 +96,14 @@ const regions=[
 ['DAWNVALE',110,100.5,'#5c4a1e'],['THE HIGHLANDS',166,142,'#4a4e66'],
 ['GOLDEN COAST',44,156,'#8a6a30'],['FROSTSPIRE REACH',96,192,'#3d5a7d']
 ];for(const[label,tx,ty,col]of regions){
-g.font='800 12.5px Georgia,serif';g.fillStyle='rgba(255,248,230,.75)';g.fillText(label,mx(tx)+1,my(ty)+1);
-g.fillStyle=col;g.fillText(label,mx(tx),my(ty));}g.font='800 11.5px system-ui';
+g.font='900 15px Georgia,serif';g.fillStyle='rgba(255,248,230,.9)';
+g.fillText(label,mx(tx)+1.4,my(ty)+1.4);g.fillText(label,mx(tx)-1.4,my(ty)-1.4);
+g.fillStyle=col;g.fillText(label,mx(tx),my(ty));}
+{const restoredAt=[PLACES.tower,PLACES.village,PLACES.shrine,PLACES.frostspire];
+g.strokeStyle='rgba(255,190,60,.95)';g.lineWidth=2.6;g.setLineDash([7,5]);
+for(let i=0;i<restorationStage();i++){const p=restoredAt[i];
+g.beginPath();g.ellipse(mx(p.tx),my(p.ty),(S-28)*0.105,(mapH-40)*0.105,0,0,TAU);g.stroke();}
+g.setLineDash([]);}g.font='800 11.5px system-ui';
 const labelOff={'Dawnwatch Tower':[-52,14],'Dawnvale Village':[74,-27],'Sunwind Mill':[54,13],
 'Sakura Shrine':[6,14],'Mistfall':[-34,-22],'Frostspire Sanctuary':[0,14]};for(const[p,icon]of LANDMARK_ICONS){
 const x=mx(p.tx),y=my(p.ty);const[lox,loy]=labelOff[p.name]||[0,14];g.fillStyle='rgba(8,18,40,.88)';g.beginPath();g.arc(x,y,10,0,TAU);g.fill();
@@ -89,20 +113,31 @@ g.fillStyle='#fff0bd';g.fillText(p.name,x+lox,y+loy+9);}g.fillStyle='#aef4ff';fo
 const x=mx(c.x/TILE),y=my(c.y/TILE);g.save();g.translate(x,y);g.rotate(0.785);g.fillRect(-3.4,-3.4,6.8,6.8);g.restore();}
 const px=mx(state.px/TILE),py=my(state.py/TILE);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(px,py,11,0,TAU);g.stroke();
 g.fillStyle='#fff';g.beginPath();g.moveTo(px,py-9);g.lineTo(px+6,py+7);g.lineTo(px,py+3.4);g.lineTo(px-6,py+7);g.closePath();g.fill();
-g.strokeStyle='#b8862e';g.lineWidth=1.6;g.stroke();g.restore();g.strokeStyle='rgba(255,215,110,.85)';g.lineWidth=2.4;
-g.beginPath();g.roundRect(14,52,S-28,mapH-40,14);g.stroke();g.textAlign='left';g.fillStyle='#ffd76e';
-g.font='900 21px Georgia,serif';g.fillText('✦ AETHERIA',18,28);g.fillStyle='#cfe3ff';g.font='700 12.5px system-ui';
-g.fillText('Atlas of the Sleeping Vale',168,29);
-const cxp=S-44,cyp=30;g.strokeStyle='rgba(255,215,110,.8)';g.lineWidth=1.6;g.beginPath();g.arc(cxp,cyp,17,0,TAU);g.stroke();g.fillStyle='#ffd76e';
-g.beginPath();g.moveTo(cxp,cyp-15);g.lineTo(cxp+4.4,cyp);g.lineTo(cxp,cyp+15);g.lineTo(cxp-4.4,cyp);g.closePath();g.fill();
-g.font='900 11px system-ui';g.textAlign='center';g.fillText('N',cxp,cyp-21);
-const ly=cv.height-52;g.textAlign='left';g.font='700 12.5px system-ui';g.fillStyle='#e8f0ff';g.fillText('◆ crystal    ♜ landmark',18,ly);
-g.strokeStyle='#ffd76e';g.lineWidth=3.4;g.beginPath();g.moveTo(196,ly-4);g.lineTo(224,ly-4);g.stroke();
-g.fillStyle='#e8f0ff';g.fillText('golden road',230,ly);g.strokeStyle='#78cdf5';g.beginPath();g.moveTo(322,ly-4);g.lineTo(350,ly-4);g.stroke();
-g.fillStyle='#e8f0ff';g.fillText('river',356,ly);
-const stage=restorationStage();g.fillStyle='#ffd76e';g.font='800 13px system-ui';
+g.strokeStyle='#b8862e';g.lineWidth=1.6;g.stroke();
+if(waypoint){g.fillStyle='#d84f3d';g.font='22px serif';g.fillText('⚑',mx(waypoint.x/TILE),my(waypoint.y/TILE));}
+g.restore();g.strokeStyle='rgba(122,84,32,.9)';g.lineWidth=3;
+g.beginPath();g.roundRect(14,52,S-28,mapH-40,14);g.stroke();
+g.strokeStyle='rgba(255,215,110,.85)';g.lineWidth=1.4;
+g.beginPath();g.roundRect(19,57,S-38,mapH-50,11);g.stroke();
+g.textAlign='left';g.fillStyle='#5c3d14';
+g.font='900 21px Georgia,serif';g.fillText('✦ AETHERIA',18,28);g.fillStyle='#7a5a28';g.font='italic 700 13px Georgia,serif';
+g.fillText('Atlas of the Sleeping Vale — click to set a waypoint',168,29);
+const cxp=S-44,cyp=30;g.strokeStyle='rgba(122,84,32,.85)';g.lineWidth=1.6;g.beginPath();g.arc(cxp,cyp,17,0,TAU);g.stroke();g.fillStyle='#ffd76e';
+g.fillStyle='#b8862e';g.beginPath();g.moveTo(cxp,cyp-15);g.lineTo(cxp+4.4,cyp);g.lineTo(cxp,cyp+15);g.lineTo(cxp-4.4,cyp);g.closePath();g.fill();
+g.fillStyle='#5c3d14';g.font='900 11px system-ui';g.textAlign='center';g.fillText('N',cxp,cyp-21);
+const ly=cv.height-52;g.textAlign='left';g.font='700 12.5px system-ui';g.fillStyle='#5c3d14';g.fillText('◆ crystal    ♜ landmark',18,ly);
+g.strokeStyle='#d8a83a';g.lineWidth=3.4;g.beginPath();g.moveTo(196,ly-4);g.lineTo(224,ly-4);g.stroke();
+g.fillStyle='#5c3d14';g.fillText('golden road',230,ly);g.strokeStyle='#3d8fc6';g.beginPath();g.moveTo(322,ly-4);g.lineTo(350,ly-4);g.stroke();
+g.fillStyle='#5c3d14';g.fillText('river',356,ly);
+const stage=restorationStage();g.fillStyle='#8a5f14';g.font='800 13px system-ui';
 g.fillText('Restoration of Dawn — '+RESTORATION_NAMES[stage]+'  ('+state.crystalCount+' / 12)',18,ly+24);for(let i=0;i<4;i++){
-g.fillStyle=i<stage?'#ffd76e':'rgba(255,255,255,.22)';g.save();g.translate(S-96+i*24,ly+20);g.rotate(0.785);g.fillRect(-6,-6,12,12);g.restore();}
-g.fillStyle='#93a9d8';g.font='700 11.5px system-ui';g.textAlign='right';g.fillText('M / Esc — close',S-74,48);}
+g.fillStyle=i<stage?'#d8a83a':'rgba(122,84,32,.28)';g.save();g.translate(S-96+i*24,ly+20);g.rotate(0.785);g.fillRect(-6,-6,12,12);g.restore();}
+g.fillStyle='#7a5a28';g.font='700 11.5px system-ui';g.textAlign='right';g.fillText('M / Esc — close',S-74,48);}
+document.getElementById('atlasCanvas').addEventListener('click',e=>{
+const cv=e.currentTarget,r=cv.getBoundingClientRect(),S=cv.width,mapH=cv.height-118;
+const px=(e.clientX-r.left)/r.width*S,py=(e.clientY-r.top)/r.height*cv.height;
+const tx=(px-14)/(S-28)*WORLD_TILES,ty=(py-52)/(mapH-40)*WORLD_TILES;
+if(tx<0||ty<0||tx>WORLD_TILES||ty>WORLD_TILES)return;
+waypoint={x:tx*TILE,y:ty*TILE};toast('⚑ Waypoint','The golden arrow will guide you');drawWorldAtlas();});
 function toggleWorldAtlas(force){
 atlasOpen=force!==undefined?force:!atlasOpen;document.getElementById('atlas').classList.toggle('hidden',!atlasOpen);if(atlasOpen)drawWorldAtlas();}

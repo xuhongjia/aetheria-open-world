@@ -1,6 +1,4 @@
-/* AETHERIA — world-gen.js World generation: seeded noise, composed places, biomes, rivers, reachability. */
 "use strict";
-/* ---------- deterministic RNG + value noise ---------- */
 function hash2(x,y,seed){
 let h=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return h-Math.floor(h);}
 function smooth(t){return t*t*(3-2*t);}
@@ -23,7 +21,7 @@ const nx=tx/WORLD_TILES-0.5,ny=ty/WORLD_TILES-0.5;
 const island=Math.max(0,1-Math.sqrt(nx*nx+ny*ny)*1.85);return fbm(tx*0.016,ty*0.016,SEED,5)*0.90+island*0.34-0.14;}
 function moisture(tx,ty){return fbm(tx*0.013+40,ty*0.013+40,SEED+7,4);}
 function temperature(tx,ty){return 1-ty/WORLD_TILES+(fbm(tx*0.02,ty*0.02,SEED+21,3)-0.5)*0.45;}
-/* Hand-composed places inside the procedural island. Coordinates are tiles. Terrain clearings below guarantee these always sit on sensible ground, whatever seed a fresh world rolls. */
+/* Hand-composed places (tile coords); clearings below keep them on sensible ground for any seed. */
 const PLACES={
 spawn:{tx:110.5,ty:110.5},
 tower:{tx:106.5,ty:110.5,name:'Dawnwatch Tower'},
@@ -34,7 +32,7 @@ falls:{tx:100.5,ty:97,name:'Mistfall'},
 frostspire:{tx:83.5,ty:178.5,name:'Frostspire Sanctuary'}};
 const HOUSES=[
 {tx:124.3,ty:97.6,w:118,roof:'#d84f3d',wall:'#f3e2c2',sign:'🏠'},
-{tx:129.2,ty:96.4,w:104,roof:'#3d6fd8',wall:'#f7ecd4',sign:''},
+{tx:129.2,ty:96.2,w:136,roof:'#274b9f',wall:'#fdf6e8',sign:'Guildhall'},
 {tx:133.8,ty:97.8,w:112,roof:'#2e9e8f',wall:'#efe0c8',sign:''},
 {tx:123.8,ty:105.8,w:108,roof:'#e8873a',wall:'#f7ecd4',sign:'🌾'},
 {tx:134.2,ty:105.2,w:116,roof:'#7a5fc0',wall:'#f3e2c2',sign:''},
@@ -48,7 +46,7 @@ const COLLIDERS=[];for(const h of HOUSES)COLLIDERS.push({x:h.tx*TILE,y:h.ty*TILE
 COLLIDERS.push({x:PLACES.tower.tx*TILE,y:PLACES.tower.ty*TILE-20,r:40});
 COLLIDERS.push({x:PLACES.windmill.tx*TILE,y:PLACES.windmill.ty*TILE-16,r:36});COLLIDERS.push({x:PLACES.village.tx*TILE,y:102.2*TILE,r:30});
 COLLIDERS.push({x:PLACES.frostspire.tx*TILE,y:177.4*TILE,r:52});
-/* Rivers: Mistfall stream runs south past the shrine; a village stream feeds it from the duck pond. Bridges are the intended crossings. */
+/* Rivers + bridges (the intended crossings). */
 const RIVER_PATHS=[
 [[101,100],[102.6,105],[105.4,110.6],[109.6,115.2],[113.8,119.4],[117.4,123.6],[119,128]],
 [[136.2,105.2],[133,108.2],[129.4,109.6],[125,110.6],[120.6,112.4],[116.4,115.6],[113.8,119.4]]
@@ -94,7 +92,7 @@ const ice=Math.hypot((tx-89.5)/3.4,(ty-183.5)/2.2);if(ice<0.8)return 1;if(tx>90.
 const rd=riverDistance(tx+0.5,ty+0.5)+noise2(tx*.3,ty*.3,461)*0.35;if(rd<0.85)return 1;if(rd<1.35)return 2;}
 const e=elevation(tx,ty),m=moisture(tx,ty),t=temperature(tx,ty);if(e<0.30)return 0;if(e<0.365)return 1;if(e<0.395)return 2;
 if(e>0.78)return t<0.40?7:6;if(e>0.66)return 6;if(t<0.25)return 7;if(m<0.38&&t>0.50)return 5;if(m>0.52)return 4;return 3;}
-/* Whole-world grids, built once per seed: biomeAt/elevationAt become O(1), which is what lets terrain render from cached chunks at 60fps. */
+/* Whole-world grids per seed: O(1) biome/elevation lookups. */
 let biomeGrid=null,elevGrid=null,gridSeed=null;
 function buildGrids(){
 biomeGrid=new Uint8Array(WORLD_TILES*WORLD_TILES);elevGrid=new Float32Array(WORLD_TILES*WORLD_TILES);
@@ -107,10 +105,6 @@ function elevationAt(tx,ty){
 tx=Math.max(0,Math.min(WORLD_TILES-1,tx));ty=Math.max(0,Math.min(WORLD_TILES-1,ty));if(gridSeed!==SEED)buildGrids();
 return elevGrid[ty*WORLD_TILES+tx];}
 const BIOME_NAME=['Deep Ocean','Lake','Shore','Meadow','Forest','Desert','Highlands','Snowfield'];
-const BIOME_COLORS=[
-['#14508c','#175d9e'],['#2b83c6','#3593d4'],['#eed9a3','#ecd49c'],['#69b84f','#64b34b'],
-['#3f8f46','#3c8943'],['#eccf8a','#e9ca84'],['#8d8fa3','#878aa0'],['#eef4fb','#dde9f5']
-];
 function isWater(b){return b===0||b===1;}
 function walkable(px,py){
 if(onBridge(px,py))return true;

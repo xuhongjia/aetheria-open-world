@@ -1,10 +1,16 @@
-/* AETHERIA — actions-combat.js Interaction, crystal collection, sword combat, quest completion. */
 "use strict";
-/* ---------- actions ---------- */
 let mode='menu';
 let camX=0,camY=0,shake=0,swingT=0,elapsed=0;
 let rings=[];
 let restorationWaves=[];
+let restoreFx=null,bannerTimer=null;
+function showRestoreBanner(stage){
+const a=AWAKENINGS[stage];if(!a)return;
+document.getElementById('rbRegion').textContent=a.region;
+document.getElementById('rbReward').textContent=a.reward;
+document.getElementById('rbPips').textContent='◆ '.repeat(stage)+'◇ '.repeat(4-stage);
+const el=document.getElementById('restoreBanner');el.classList.add('show');
+clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>el.classList.remove('show'),4600);}
 function burst(x,y,n,color,speed,life,size,grav){
 for(let i=0;i<n;i++){
 if(particles.length>700)particles.shift();
@@ -22,14 +28,15 @@ function interact(){
 const it=nearestInteractable();if(!it)return;if(it.kind==='npc'){
 state.talkedTo[it.obj.id]=true;sfx.talk();showDialog(it.obj.icon+' '+it.obj.name,it.obj.line,it.obj.id);
 burst(it.obj.x,it.obj.y-30,10,'#ffd76e',60,0.8,3,-40);}else if(it.kind==='crystal'){
-it.obj.taken=true;state.crystalCount++;sfx.pickup();burst(it.obj.x,it.obj.y,64,'#8fe8ff',220,1.2,4.5,-30);shake=Math.max(shake,4);
-burst(it.obj.x,it.obj.y,20,'#ffd76e',110,1.3,3,-50);floater(it.obj.x,it.obj.y-46,'💎 '+state.crystalCount+' / 12','#aef');
-toast('Aether Crystal','💎 '+state.crystalCount+' of 12 recovered');
-const stage=restorationStage();if(stage>(state.restoration||0)){
-state.restoration=stage;restorationWaves.push({x:it.obj.x,y:it.obj.y,r:30,life:2.6,maxLife:2.6});
-burst(it.obj.x,it.obj.y-20,90,'#ffd76e',320,1.6,4.5,-40);burst(it.obj.x,it.obj.y-20,50,'#8fe8ff',240,1.8,3.5,-60);
-setTimeout(()=>toast('✦ Restoration of Dawn',RESTORATION_NAMES[stage]+' awakens!'),1400);
+it.obj.taken=true;state.crystalCount++;sfx.pickup();shake=Math.max(shake,4);
+floater(it.obj.x,it.obj.y-46,'💎 '+state.crystalCount+' / 12','#aef');
+const stage=restorationStage(),newStage=stage>(state.restoration||0)?stage:0;
+if(newStage)state.restoration=stage;
+/* Spectacle: absorb -> Dawn Sigil -> grey/flowering wave -> region answers -> banner. */
+restoreFx={x:it.obj.x,y:it.obj.y-30,t:0,stage:newStage,waved:false,answered:false};
+if(newStage){setTimeout(()=>showRestoreBanner(stage),2500);
 if(typeof clearTerrainCache==='function')clearTerrainCache();mmCacheSeed=-1;}
+else toast('Aether Crystal','💎 '+state.crystalCount+' of 12 recovered');
 if(state.crystalCount===1)achievement('first-crystal','First Light — recover a crystal');if(state.crystalCount>=12&&!state.won)winGame();
 saveGame(true);}else if(it.kind==='berry'){
 it.obj.taken=true;it.obj.respawn=45;state.berryCount++;sfx.berry();state.hp=Math.min(100,state.hp+22);
@@ -38,10 +45,10 @@ function attack(){
 if(state.atkCd>0)return;state.atkCd=0.38;swingT=0.22;sfx.swing();
 rings.push({x:state.px+state.facing*34,y:state.py-6,r:12,life:0.32,maxLife:0.32,color:'190,235,255'});
 burst(state.px+state.facing*52,state.py-14,7,'#cfeeff',150,0.35,2.6,-20);
-const reach=96;for(const s of slimes){
+for(const s of slimes){
 if(s.dead)continue;
-const d=Math.hypot(s.x-state.px,s.y-state.py);if(d<reach){
-s.hp--;s.flash=0.18;sfx.hit();shake=Math.max(shake,5);floater(s.x,s.y-44,'-1','#ffe9a8');
+const d=Math.hypot(s.x-state.px,s.y-state.py);if(d<(s.guardian?150:96)){
+s.hp--;s.flash=0.18;sfx.hit();shake=Math.max(shake,s.guardian?8:5);floater(s.x,s.y-(s.guardian?120:44),'-1','#ffe9a8');
 const a=Math.atan2(s.y-state.py,s.x-state.px);s.vx+=Math.cos(a)*320;s.vy+=Math.sin(a)*320;burst(s.x,s.y,14,'#7ee787',130,0.6,4,160);if(s.hp<=0){
 s.dead=true;s.respawn=30;state.slimesKilled++;burst(s.x,s.y,36,'#7ee787',190,0.9,5,200);floater(s.x,s.y-40,'Slime defeated!','#b6ffb6');
 if(state.slimesKilled===1)achievement('slime1','First Victory — defeat a slime');

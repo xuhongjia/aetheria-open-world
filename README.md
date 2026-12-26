@@ -32,9 +32,16 @@ fog, aurora and fireflies; talk to five villagers (with portraits), follow a
 and ducks go about their day.
 
 **The Restoration of Dawn** is the signature mechanic: every **3 crystals**
-permanently wake a region — a golden wave rolls over the land, grey sleeping
-terrain regains saturation and bloom, withered trees leaf out, roads glow,
-tower/shrine/sanctuary beacons ignite, and the map fills with colour.
+permanently wake a region in a staged spectacle — the crystal flies into the
+hero, a golden **Dawn Sigil** blooms underfoot, and a wave rolls out with grey
+sleeping land on one side and flowering dawn on the other, until the region
+answers (tower beacon, village lanterns and mill, shrine blossom burst,
+sanctuary ice-light) under a **RESTORATION OF DAWN** banner. Each awakening
+also grants a permanent ability, so restoring changes what you can do:
+**Dawn Dash** (tower), **Wind Boots** (village), **Spirit Sight** (shrine —
+hidden crystals and berries revealed), and the **Frost Ward** (sanctuary —
+complete Dawn Sigil, half harm). The title screen is that wave itself: hero
+and awakened tower inside the gold, the sleeping vale beyond it.
 
 Every "New World" generates a fresh island from a new seed.
 
@@ -53,8 +60,12 @@ Every "New World" generates a fresh island from a new seed.
 - The **golden arrow** always points to your current objective (Elder Mira first,
   then the nearest crystal), with distance in metres.
 - The **minimap** shows golden roads, rivers, landmark icons, crystals and
-  grey sleeping regions; press **M** for the full illustrated **world atlas**
-  with named regions and restoration progress.
+  grey sleeping regions; press **M** for the parchment **world atlas** — ink
+  coastlines, mountain and forest glyphs, named regions, gold restoration
+  rings — and **click it to set a waypoint** the golden arrow then follows.
+- The **Frost Guardian** is a true boss: violet core in ice armour, crystal
+  horns and orbiting shards, a frost-rune arena with broken pillars, a
+  telegraphed slam, and a full-width boss health bar.
 - **Berries** 🍓 restore 22 HP and respawn. **Slimes** hit harder and move
   faster at night — your lantern glow will keep you company.
 - Progress **auto-saves** to `localStorage` (and on pause/close). Use

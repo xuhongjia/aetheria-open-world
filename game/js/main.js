@@ -1,6 +1,5 @@
-/* AETHERIA — main.js Boot, game flow (menu/play/pause/win) and the frame loop. Loaded last. */
-"use strict";"use strict";
-/* ============================================================ AETHERIA — a complete open-world game in a single HTML file. Procedural biomes · day/night · weather · quests · NPCs · animals · slimes · particles · minimap · saves · synth audio. No external assets, no libraries, works fully offline. ============================================================ */
+"use strict";
+/* AETHERIA — procedural open world; no assets, no libraries, offline. */
 const canvas=document.getElementById('game');
 let ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
 const mm=document.getElementById('minimap');
@@ -37,9 +36,28 @@ document.getElementById('winRestartBtn').addEventListener('click',()=>startGame(
 document.getElementById('keepBtn').addEventListener('click',()=>{mode='play';document.getElementById('winMenu').classList.add('hidden');updateQuestUI();});
 window.addEventListener('beforeunload',()=>{if(state&&mode!=='menu')saveGame(true);});setInterval(()=>{if(mode==='play')saveGame(true);},20000);
 refreshContinue();
-/* Live title screen: show the actual opening world and minimap. */
-state=newState();spawnEntities();document.body.classList.add('preview');document.getElementById('hud').classList.remove('hidden');updateQuestUI();
+/* Title: hero + awakened tower + restoration wave over the sleeping vale. */
+state=newState();state.crystalCount=3;state.restoration=1;spawnEntities();
+document.body.classList.add('preview');document.getElementById('hud').classList.remove('hidden');updateQuestUI();
 camX=state.px-W*.46;camY=state.py-H*.43;
+/* Screenshot staging (?shot=village|boss|restore): frozen, composed frames of the real game. */
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot&&shot!=='cover'){startGame('curated');elapsed=2.2;state.dayTime=0.40;
+document.getElementById('guide').classList.add('hide');
+if(shot==='village'){state.px=128.2*TILE;state.py=105.2*TILE;state.facing=1;
+camX=129*TILE-W/2;camY=101.8*TILE-H/2;
+showDialog('🍞 Baker June','The mill turns again, the lanterns are lit — Dawnvale is awake, dear!','june');
+clearTimeout(dialogTimer);}
+else if(shot==='boss'){state.crystalCount=9;state.restoration=3;clearTerrainCache();mmCacheSeed=-1;
+state.px=84.4*TILE;state.py=182.4*TILE;state.facing=1;
+const g=slimes.find(s=>s.guardian);if(g)g.hp=9;
+camX=86.2*TILE-W/2;camY=179.4*TILE-H/2;}
+else if(shot==='restore'){state.crystalCount=9;state.restoration=3;clearTerrainCache();mmCacheSeed=-1;
+state.px=118*TILE;state.py=124.6*TILE;state.facing=1;
+restoreFx={x:state.px+120,y:state.py-90,t:1.6,stage:3,waved:true,answered:true};
+restorationWaves=[{x:state.px,y:state.py,r:545,life:1.7,maxLife:2.9}];
+camX=118*TILE-W/2;camY=121.8*TILE-H/2;showRestoreBanner(3);clearTimeout(bannerTimer);}
+mode='pause';}
 let last=performance.now();
 function frame(now){
 requestAnimationFrame(frame);

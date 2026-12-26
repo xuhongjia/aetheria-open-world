@@ -34,7 +34,7 @@
       <kbd>Shift</kbd> Sprint &nbsp;·&nbsp;
       <kbd>E</kbd> Interact &nbsp;·&nbsp;
       <kbd>Space</kbd> Attack &nbsp;·&nbsp;
-      <kbd>P</kbd> Pause &nbsp;·&nbsp; <kbd>M</kbd> Atlas
+      <kbd>P</kbd> Pause &nbsp;·&nbsp; <kbd>M</kbd> Atlas (click = waypoint) &nbsp;·&nbsp; Every 3 💎 wakes a region + ability
     </div>
   </div>
   <div id="prompt"></div>
@@ -42,6 +42,7 @@
 </div>
 <div id="atlas" class="hidden"><canvas id="atlasCanvas" width="520" height="720"></canvas></div>
 <div id="toast"><div id="toastTitle">Achievement</div><div id="toastText"></div></div>
+<div id="restoreBanner"><div class="rbTop">✦ RESTORATION OF DAWN ✦</div><div id="rbRegion">SAKURA AWAKENS</div><div id="rbReward">Spirit Sight unlocked</div><div id="rbPips">◆ ◆ ◆ ◇</div></div>
 
 <div id="joyBase" class="touchUI"><div id="joyKnob"></div></div>
 <div id="btnAtk" class="touchUI tbtn">⚔</div>
@@ -50,13 +51,11 @@
 
 <div id="menu" class="overlay">
   <h1 class="title">AETHERIA</h1>
-  <div class="subtitle">Recover the 12 lost crystals · Restore the light</div>
-  <div class="ornament">✦ &nbsp;◆&nbsp; ✦ &nbsp;◆&nbsp; ✦</div>
+  <div class="subtitle">12 lost crystals. One sleeping world.</div>
   <div class="btnrow">
     <button class="btn" id="startBtn">▶ &nbsp;Begin Adventure</button>
     <button class="btn secondary hidden" id="continueBtn">Continue Saved Game</button>
   </div>
-  <div class="foot">No downloads · No assets · Pure Canvas + WebAudio</div>
 </div>
 
 <div id="pauseMenu" class="overlay hidden">

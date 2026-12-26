@@ -1,6 +1,4 @@
-/* AETHERIA — input.js Keyboard and touch input. */
 "use strict";
-/* ---------- input ---------- */
 const keys={};
 let joyVec={x:0,y:0},touchRun=false;window.addEventListener('keydown',e=>{
 if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;

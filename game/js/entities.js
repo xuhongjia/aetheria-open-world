@@ -1,15 +1,13 @@
-/* AETHERIA — entities.js Spawning villagers, wildlife, slimes and the Frost Guardian. */
 "use strict";
-/* ---------- entities ---------- */
 let npcs=[],animals=[],slimes=[],particles=[],floaters=[];
 function spawnEntities(){
 const rnd=mulberry(SEED+99);
 const names=[
-['Elder Mira','mira','🧙','The last bell of Dawnwatch rang three nights ago, and the vale has slept grey ever since. Recover the crystals in threes, child — each trio wakes a place: tower, village, shrine, sanctuary. Watch the world bloom as you go.'],
-['Fisher Tom','tom','🎣','Lakes are full of perch today. Mind the slimes after dark — they bounce first, ask later.'],
-['Wanderer Rue','rue','🧭','Desert to the warm side, snow to the cold. The minimap never lies, but it does keep secrets.'],
-['Baker June','june','🍞','Berries restore health, dear. Sprint with Shift, but watch your energy bar! The stream bridge to my bakery creaks, but it holds.'],
-['Explorer Orin','orin','🧭','Frostspire guardian hoards the cold, traveller. Three crystals woke the tower; bring nine and even this sanctuary will remember dawn. Mind its slam — strike, then step away.']
+['Elder Mira','mira','🧙','The vale has slept grey since Dawnwatch fell silent. Recover crystals in threes, child — each trio wakes a place and grants an ability. Watch the world bloom.'],
+['Fisher Tom','tom','🎣','Lakes are full of perch. Mind the slimes after dark — they bounce first, ask later.'],
+['Wanderer Rue','rue','🧭','Desert to the warm side, snow to the cold. Press M — the atlas keeps secrets, and click it to set a waypoint.'],
+['Baker June','june','🍞','Berries restore health, dear. When Dawnvale wakes, my lanterns light and the mill turns again!'],
+['Explorer Orin','orin','🧭','The Frost Guardian hoards the cold. Mind its slam — strike, then step away. Nine crystals and this sanctuary remembers dawn.']
 ];npcs=[];for(const[name,id,icon,line]of names){
 let x=state.px,y=state.py,tries=0;while(tries++<600){
 const tx=20+Math.floor(rnd()*(WORLD_TILES-40)),ty=20+Math.floor(rnd()*(WORLD_TILES-40));
@@ -37,5 +35,5 @@ animals.push({kind,x:tx*TILE,y:ty*TILE,vx:0,vy:0,t:rnd()*10,hop:rnd()*6.28,dir:1
 let x=0,y=0,tries=0;while(tries++<300){
 x=rnd()*WORLD;y=rnd()*WORLD;if(walkable(x,y)&&Math.hypot(x-state.px,y-state.py)>700)break;}
 slimes.push({x,y,hp:3,t:rnd()*10,vx:0,vy:0,flash:0,dead:false,respawn:0,kind:biomeAt(Math.floor(x/TILE),Math.floor(y/TILE))});}
-slimes.push({x:87.6*TILE,y:179.6*TILE,hp:8,maxHp:8,t:0,vx:0,vy:0,flash:0,dead:false,respawn:0,kind:7,guardian:true,homeX:87.6*TILE,homeY:179.6*TILE});
+slimes.push({x:87.6*TILE,y:179.6*TILE,hp:14,maxHp:14,t:0,vx:0,vy:0,flash:0,dead:false,respawn:0,kind:7,guardian:true,homeX:87.6*TILE,homeY:179.6*TILE});
 particles=[];floaters=[];rings=[];restorationWaves=[];}

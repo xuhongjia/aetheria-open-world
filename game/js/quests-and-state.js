@@ -1,6 +1,4 @@
-/* AETHERIA — quests-and-state.js Game state, the Restoration of Dawn, quest chain, saves. */
 "use strict";
-/* ---------- game state ---------- */
 const SAVE_KEY='aetheria-save-v1';
 let state=null;
 function newState(){
@@ -38,16 +36,21 @@ walkPhase:0,hop:0,atkCd:0,hurtCd:0,
 crystals,berries,crystalCount:0,berryCount:0,slimesKilled:0,
 quest:0,biomesSeen:{},talkedTo:{},dayTime:0.34,playSeconds:0,won:false,achievements:{},restoration:0
 };}
-/* Restoration of Dawn: every 3 crystals permanently restore a region — terrain regains saturation and bloom, withered trees leaf out, roads glow gold, tower/shrine/sanctuary beacons ignite, map regions fill. */
+/* Every 3 crystals wake a region AND grant a permanent ability. */
 const RESTORATION_NAMES=['the Sleeping Vale','Dawnwatch Tower','Dawnvale Village','Sakura Shrine','Frostspire Sanctuary'];
+const AWAKENINGS=[null,
+{region:'DAWNWATCH AWAKENS',reward:'⚡ Dawn Dash unlocked — Shift surges, half stamina',at:[106.5,108.6],color:'#ffd76e'},
+{region:'DAWNVALE AWAKENS',reward:'🪽 Wind Boots unlocked — you run with the mill wind',at:[129,100.6],color:'#ffe9a8'},
+{region:'SAKURA AWAKENS',reward:'👁 Spirit Sight unlocked — hidden crystals & berries revealed',at:[118,119.4],color:'#ffb7d5'},
+{region:'FROSTSPIRE AWAKENS',reward:'◆ Frost Ward unlocked — the complete Dawn Sigil halves harm',at:[83.5,176.4],color:'#aef4ff'}];
 function restorationStage(){return Math.min(4,Math.floor((state?state.crystalCount:0)/3));}
 const QUESTS=[
 {title:'Meet the Elder',text:'Talk to Elder Mira — gold ! marker',check:s=>s.talkedTo.mira},
-{title:'First Light',text:'Recover 3 Aether Crystals 💎',sub:s=>s.crystalCount+' / 3',check:s=>s.crystalCount>=3},
+{title:'Wake Dawnwatch',text:'Recover 3 crystals — wake the tower, earn Dawn Dash ⚡',sub:s=>s.crystalCount+' / 3',check:s=>s.crystalCount>=3},
 {title:'Explorer',text:'Visit 4 different biomes',sub:s=>Object.keys(s.biomesSeen).length+' / 4 biomes',check:s=>Object.keys(s.biomesSeen).length>=4},
 {title:'Slime Trouble',text:'Defeat 5 slimes with Space ⚔',sub:s=>s.slimesKilled+' / 5',check:s=>s.slimesKilled>=5},
-{title:'The Long Road',text:'Recover 8 Aether Crystals 💎',sub:s=>s.crystalCount+' / 8',check:s=>s.crystalCount>=8},
-{title:'Light Restored',text:'Recover all 12 Aether Crystals 💎',sub:s=>s.crystalCount+' / 12',check:s=>s.crystalCount>=12}];
+{title:'Wake the Shrine',text:'Recover 9 crystals — Sakura blooms, Spirit Sight 👁',sub:s=>s.crystalCount+' / 9',check:s=>s.crystalCount>=9},
+{title:'Light Restored',text:'Recover all 12 — Frostspire wakes, Dawn Sigil complete ◆',sub:s=>s.crystalCount+' / 12',check:s=>s.crystalCount>=12}];
 function saveGame(silent){
 try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));if(!silent)toast('Saved','💾 Progress saved');}catch(e){}refreshContinue();}
 function loadGame(){
